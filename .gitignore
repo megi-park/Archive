@@ -1,0 +1,16 @@
+# Build tools and outputs (recreated by npm install / npm run dist)
+node_modules/
+app/dist/
+app/ui/
+
+# Real workspace data never goes into the repository
+workspace.json
+workspace.*.json
+backups/
+*.tmp
+
+# OS / editor files
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
