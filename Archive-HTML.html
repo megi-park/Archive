@@ -1463,6 +1463,8 @@ body { margin: 0; background: light-dark(#ffffff, #191919); }
 #archive-review .ar-nav-count { margin-left: auto; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--ar-sidebar-current); color: var(--ar-text); font-size: 11px; text-align: center; }
 #archive-review .ar-quick { display: grid; gap: 10px; }
 #archive-review .ar-quick-hint { font-size: 12.5px; }
+/* Empty message: one full-width line per sentence (not squeezed into a single card column). */
+#archive-review .ar-quick-empty { grid-column: 1 / -1; white-space: pre-line; }
 #archive-review .ar-quick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; align-items: start; }
 #archive-review .ar-quick-card {
   display: grid; gap: 6px; padding: 12px 12px 8px; cursor: pointer; border-top: 3px solid light-dark(#f2c94c, #b8962e);
@@ -5728,7 +5730,7 @@ function quickPreview() {
   const list = element("quick-list");
   updateQuickBadge();
   if (!memos.length) {
-    list.replaceChildren(node("p", "ar-empty", "빠른 메모가 없습니다. ‘새 빠른 메모’를 누르거나, exe 앱에서는 단축키로 어디서든 바로 적을 수 있습니다."));
+    list.replaceChildren(node("p", "ar-empty ar-quick-empty", "빠른 메모가 없습니다.\n‘새 빠른 메모’를 누르거나, exe 앱에서는 단축키로 어디서든 바로 적을 수 있습니다."));
     return;
   }
   list.replaceChildren(...memos.map(memo => {
