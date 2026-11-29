@@ -1,7 +1,7 @@
 {
   "name": "archive",
   "productName": "Archive",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Archive 업무 작업공간 (사내 테스트용)",
   "main": "main.js",
   "private": true,

@@ -189,7 +189,7 @@
     </section>
 
     <section data-panel="quick" class="ar-quick" aria-label="빠른 메모" hidden>
-      <p class="ar-subtle ar-quick-hint">메모를 누르면 빈칸을 채워 할 일이나 일정으로 옮길 수 있습니다. 옮기면 빠른 메모 목록에서는 빠집니다.</p>
+      <p class="ar-subtle ar-quick-hint">메모를 누르면 빈칸을 채워 할 일로 옮길 수 있습니다. 카드 아래 버튼으로 일정이나 노트로도 옮길 수 있고, 옮기면 빠른 메모 목록에서는 빠집니다.</p>
       <div class="ar-quick-grid" data-bind="quick-list"></div>
     </section>
 
@@ -5741,7 +5741,7 @@ function quickPreview() {
     const foot = node("div", "ar-quick-foot");
     foot.append(node("span", "ar-subtle", shortStamp(memo.createdAt)));
     const actions = node("div", "ar-toolbar ar-quick-actions");
-    for (const [action, label] of [["task", "할 일로"], ["event", "일정으로"], ["edit", "편집"], ["delete", "삭제"]]) {
+    for (const [action, label] of [["task", "할 일로"], ["event", "일정으로"], ["note", "노트로"], ["edit", "편집"], ["delete", "삭제"]]) {
       const control = button("ar-quick-btn" + (action === "delete" ? " ar-quick-delete" : ""), label);
       control.dataset.quickAction = action;
       actions.append(control);
@@ -5776,6 +5776,29 @@ element("quick-form").addEventListener("submit", event => {
   element("quick-dialog").close();
   announce("빠른 메모를 저장했습니다.");
 });
+// Quick memo → a new note in 노트 (title + body as paragraphs); the memo leaves the quick memo list.
+function quickMemoToNote(id) {
+  const memo = matches(quickMemos(), id);
+  if (!memo) return;
+  const lines = memo.title ? memo.body.split("\n") : memo.body.split("\n").slice(1);
+  const holder = document.createElement("div");
+  for (const line of lines) {
+    const paragraph = document.createElement("p");
+    if (line.trim()) paragraph.textContent = line; else paragraph.append(document.createElement("br"));
+    holder.append(paragraph);
+  }
+  const notes = data.notes;
+  const now = new Date().toISOString();
+  const note = {id:nextId(notes), title:memo.title || memo.body.split("\n")[0].slice(0, 90), html:holder.innerHTML, createdAt:memo.createdAt || now, updatedAt:now};
+  notes.unshift(note);
+  quickMemos().splice(quickMemos().indexOf(memo), 1);
+  updateQuickBadge();
+  saveWorkspace();
+  docFilters.notes = "all";
+  navigate("notes");
+  openNote(note.id);
+  announce("‘" + noteName(note) + "’ 노트로 옮겼습니다.");
+}
 function convertQuickMemo(id, kind) {
   const memo = matches(quickMemos(), id);
   if (!memo) return;
@@ -5795,6 +5818,7 @@ element("quick-list").addEventListener("click", async event => {
   const id = Number(card.dataset.quick);
   const action = event.target.closest("[data-quick-action]")?.dataset.quickAction || "task";
   if (action === "edit") openQuickForm(id);
+  else if (action === "note") quickMemoToNote(id);
   else if (action === "delete") {
     const memo = matches(quickMemos(), id);
     if (!memo || !await confirmDanger({title:"빠른 메모 삭제", text:"‘" + (memo.title || memo.body.slice(0, 30) || "제목 없음") + "’ 메모를 삭제할까요?"})) return;
