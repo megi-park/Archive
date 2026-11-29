@@ -1,8 +1,13 @@
-const { app, BrowserWindow, ipcMain, dialog, shell, Menu } = require("electron");
+const { app, BrowserWindow, ipcMain, dialog, shell, Menu, Tray, globalShortcut, nativeImage, screen, Notification, nativeTheme } = require("electron");
 const fs = require("fs");
 const fsp = fs.promises;
 const path = require("path");
 const { Storage, DATA_VERSION, DATA_FILE, isWorkspace, timeStamp } = require("./storage");
+
+// ARCHIVE_TEST: automated tests run without the tray, global shortcuts or the Windows login item.
+const TEST = Boolean(process.env.ARCHIVE_TEST);
+// Started by Windows at login: stay in the tray without showing the window.
+const START_HIDDEN = process.argv.includes("--hidden");
 
 // App settings (only the data folder location) live in %APPDATA%\Archive\config.json,
 // outside both the program folder and the data folder, so updates never touch them.
@@ -22,6 +27,131 @@ function writeConfig(config) {
 let storage;
 let win;
 let allowClose = false;
+let quitting = false;
+let tray = null;
+let trayHintShown = false;
+
+// ---------- Desktop settings (this PC only; kept in %APPDATA%\Archive\config.json) ----------
+const DESKTOP_DEFAULTS = {
+  autoStart: true,
+  closeToTray: true,
+  shortcuts: { newMemo: "Control+Alt+A", showMemos: "Control+Alt+S", calendar: "Control+Alt+H" }
+};
+const SHORTCUT_NAMES = { newMemo: "빠른 메모 스티커", showMemos: "빠른 메모 목록 열기", calendar: "달력(월) 열기" };
+function desktopSettings() {
+  const config = readConfig();
+  return {
+    autoStart: typeof config.autoStart === "boolean" ? config.autoStart : DESKTOP_DEFAULTS.autoStart,
+    closeToTray: typeof config.closeToTray === "boolean" ? config.closeToTray : DESKTOP_DEFAULTS.closeToTray,
+    shortcuts: { ...DESKTOP_DEFAULTS.shortcuts, ...(config.shortcuts || {}) }
+  };
+}
+function applyAutoStart(on) {
+  // Only the installed app registers itself; a dev run would register electron.exe.
+  if (!app.isPackaged || TEST) return;
+  app.setLoginItemSettings({ openAtLogin: on, args: ["--hidden"] });
+}
+
+// ---------- Global shortcuts ----------
+const shortcutActions = {
+  newMemo: () => openSticky(),
+  showMemos: () => { showMain(); sendToPage({ type: "open-quick" }); },
+  calendar: () => { showMain(); sendToPage({ type: "open-calendar" }); }
+};
+let shortcutStatus = {};
+// Registers all shortcuts; returns {name: true/false}. false = another program already uses that combination.
+function registerShortcuts(shortcuts) {
+  if (TEST) return {};
+  globalShortcut.unregisterAll();
+  const status = {};
+  for (const [name, accelerator] of Object.entries(shortcuts)) {
+    try { status[name] = globalShortcut.register(accelerator, shortcutActions[name]); }
+    catch { status[name] = false; }
+  }
+  return status;
+}
+function warnShortcutClash(status, shortcuts) {
+  const failed = Object.keys(status).filter(name => status[name] === false);
+  if (!failed.length || !Notification.isSupported()) return;
+  const list = failed.map(name => SHORTCUT_NAMES[name] + " (" + shortcuts[name].replace(/Control/g, "Ctrl") + ")").join(", ");
+  const note = new Notification({ title: "Archive 단축키 확인", body: list + " — 다른 프로그램이 이미 쓰고 있습니다. 설정에서 다른 조합으로 바꿔 주세요." });
+  note.on("click", () => { showMain(); sendToPage({ type: "open-settings" }); });
+  note.show();
+}
+
+// ---------- Messages to the page (queued until the page says it is ready) ----------
+let pageReady = false;
+const pendingCommands = [];
+function sendToPage(command) {
+  if (pageReady && win && !win.isDestroyed()) win.webContents.send("app:command", command);
+  else pendingCommands.push(command);
+}
+ipcMain.on("app:ready", event => {
+  if (!win || event.sender !== win.webContents) return;
+  pageReady = true;
+  while (pendingCommands.length) win.webContents.send("app:command", pendingCommands.shift());
+});
+
+// ---------- Window, tray and icon ----------
+// A small "A" on a blue rounded square, drawn in code so no image file is needed.
+function appIcon(size) {
+  const pixels = Buffer.alloc(size * size * 4);
+  const glyph = ["..XXX..", ".X...X.", "X.....X", "X.....X", "XXXXXXX", "X.....X", "X.....X"];
+  const scale = Math.max(1, Math.floor(size / 10));
+  const left = Math.floor((size - 7 * scale) / 2), top = Math.floor((size - 7 * scale) / 2);
+  const radius = size * 0.22;
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const dx = Math.max(radius - x - .5, 0, x + .5 - (size - radius)), dy = Math.max(radius - y - .5, 0, y + .5 - (size - radius));
+    if (dx * dx + dy * dy > radius * radius) continue;
+    const gx = Math.floor((x - left) / scale), gy = Math.floor((y - top) / scale);
+    const letter = x >= left && y >= top && gy < 7 && gx < 7 && glyph[gy][gx] === "X";
+    const offset = (y * size + x) * 4; // BGRA
+    if (letter) { pixels[offset] = 255; pixels[offset + 1] = 255; pixels[offset + 2] = 255; }
+    else { pixels[offset] = 0xe2; pixels[offset + 1] = 0x83; pixels[offset + 2] = 0x23; }
+    pixels[offset + 3] = 255;
+  }
+  return nativeImage.createFromBitmap(pixels, { width: size, height: size });
+}
+// Bring the main window to the front on the monitor where the mouse is.
+function showMain() {
+  if (!win || win.isDestroyed()) return;
+  const area = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
+  const bounds = win.getBounds();
+  const cx = bounds.x + bounds.width / 2, cy = bounds.y + bounds.height / 2;
+  if (cx < area.x || cx > area.x + area.width || cy < area.y || cy > area.y + area.height) {
+    const maximized = win.isMaximized();
+    if (maximized) win.unmaximize();
+    const width = Math.min(bounds.width, area.width), height = Math.min(bounds.height, area.height);
+    win.setBounds({ x: Math.round(area.x + (area.width - width) / 2), y: Math.round(area.y + (area.height - height) / 2), width, height });
+    if (maximized) win.maximize();
+  }
+  if (win.isMinimized()) win.restore();
+  win.show();
+  win.setAlwaysOnTop(true);
+  win.focus();
+  win.moveTop();
+  setTimeout(() => { if (win && !win.isDestroyed()) win.setAlwaysOnTop(false); }, 400);
+}
+function quitApp() {
+  quitting = true;
+  app.quit();
+}
+function createTray() {
+  if (TEST) return;
+  tray = new Tray(appIcon(32));
+  tray.setToolTip("Archive");
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: "Archive 열기", click: showMain },
+    { label: "빠른 메모 새로 쓰기", click: () => openSticky() },
+    { label: "빠른 메모 목록", click: shortcutActions.showMemos },
+    { label: "달력", click: shortcutActions.calendar },
+    { type: "separator" },
+    { label: "설정", click: () => { showMain(); sendToPage({ type: "open-settings" }); } },
+    { type: "separator" },
+    { label: "종료", click: quitApp }
+  ]));
+  tray.on("click", showMain);
+}
 
 function uiFile() {
   return app.isPackaged
@@ -36,6 +166,8 @@ function createWindow() {
     minWidth: 380,
     minHeight: 500,
     title: "Archive",
+    icon: appIcon(64),
+    show: !START_HIDDEN,
     backgroundColor: "#ffffff",
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
@@ -46,6 +178,7 @@ function createWindow() {
     }
   });
   win.loadFile(uiFile());
+  win.webContents.on("did-start-loading", () => { pageReady = false; });
 
   // The app never navigates away; web links open in the default browser.
   win.webContents.on("will-navigate", event => event.preventDefault());
@@ -54,13 +187,80 @@ function createWindow() {
     return { action: "deny" };
   });
 
-  // Make sure the last change reaches the disk before the window closes.
   win.on("close", event => {
+    // X button with "닫아도 트레이에 남겨두기": hide instead of quitting, so shortcuts keep working.
+    if (!quitting && tray && desktopSettings().closeToTray) {
+      event.preventDefault();
+      storage.flush();
+      win.hide();
+      if (!trayHintShown && Notification.isSupported()) {
+        trayHintShown = true;
+        new Notification({ title: "Archive는 트레이에서 계속 실행 중입니다", body: "시계 옆 아이콘을 누르면 다시 열립니다. 완전히 끄려면 아이콘 메뉴의 ‘종료’를 누르세요." }).show();
+      }
+      return;
+    }
+    // Make sure the last change reaches the disk before the window closes.
     if (allowClose) return;
     event.preventDefault();
-    storage.flush().finally(() => { allowClose = true; win.close(); });
+    storage.flush().finally(() => { allowClose = true; quitting = true; win.close(); });
   });
+  win.on("closed", () => { win = null; app.quit(); });
 }
+
+// ---------- Sticky quick-memo window ----------
+function openSticky() {
+  const point = screen.getCursorScreenPoint();
+  const area = screen.getDisplayNearestPoint(point).workArea;
+  const width = 340, height = 300;
+  const x = Math.min(Math.max(point.x - 30, area.x + 8), area.x + area.width - width - 8);
+  const y = Math.min(Math.max(point.y - 20, area.y + 8), area.y + area.height - height - 8);
+  const sticky = new BrowserWindow({
+    x, y, width, height, minWidth: 260, minHeight: 200,
+    frame: false, alwaysOnTop: true, skipTaskbar: true, show: false, title: "빠른 메모", icon: appIcon(64),
+    backgroundColor: nativeTheme.shouldUseDarkColors ? "#23211a" : "#fffdf3",
+    webPreferences: { preload: path.join(__dirname, "preload-sticky.js"), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false }
+  });
+  sticky.loadFile(path.join(__dirname, "sticky.html"));
+  sticky.webContents.on("will-navigate", event => event.preventDefault());
+  sticky.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  sticky.once("ready-to-show", () => { sticky.show(); sticky.focus(); });
+  return sticky;
+}
+ipcMain.handle("sticky:save", (_event, memo) => {
+  if (!memo || typeof memo !== "object") return false;
+  const title = String(memo.title || "").slice(0, 120), body = String(memo.body || "").slice(0, 5000);
+  if (!title.trim() && !body.trim()) return false;
+  sendToPage({ type: "quick-memo", memo: { title, body } });
+  return true;
+});
+ipcMain.on("sticky:close", event => BrowserWindow.fromWebContents(event.sender)?.close());
+ipcMain.on("sticky:open-list", () => shortcutActions.showMemos());
+
+// ---------- Settings page ↔ app ----------
+ipcMain.handle("desktop:get", () => ({ settings: desktopSettings(), status: shortcutStatus, packaged: app.isPackaged }));
+ipcMain.handle("desktop:set", (_event, partial) => {
+  const config = readConfig();
+  const rejected = [];
+  if (partial && typeof partial.autoStart === "boolean") {
+    config.autoStart = partial.autoStart;
+    applyAutoStart(partial.autoStart);
+  }
+  if (partial && typeof partial.closeToTray === "boolean") config.closeToTray = partial.closeToTray;
+  if (partial && partial.shortcuts && typeof partial.shortcuts === "object") {
+    const next = { ...desktopSettings().shortcuts };
+    for (const [name, accelerator] of Object.entries(partial.shortcuts)) {
+      if (!(name in next) || typeof accelerator !== "string" || !/^(Control|Alt|Shift)(\+(Control|Alt|Shift))*\+([A-Z0-9]|F[1-9]|F1[0-2])$/.test(accelerator)) continue;
+      const previous = next[name];
+      next[name] = accelerator;
+      const status = registerShortcuts(next);
+      if (status[name] === false) { rejected.push(name); next[name] = previous; }
+    }
+    config.shortcuts = next;
+  }
+  writeConfig(config);
+  shortcutStatus = registerShortcuts(desktopSettings().shortcuts);
+  return { settings: desktopSettings(), status: shortcutStatus, rejected, packaged: app.isPackaged };
+});
 
 async function reloadWithFlush() {
   await storage.flush();
@@ -175,7 +375,7 @@ function buildMenu() {
         { label: "데이터 가져오기 (JSON)…", click: importData },
         { label: "데이터 내보내기 (JSON)…", click: exportData },
         { type: "separator" },
-        { label: "종료", role: "quit" }
+        { label: "종료", click: quitApp }
       ]
     },
     {
@@ -212,7 +412,7 @@ ipcMain.handle("workspace:load", async () => {
   try {
     await storage.dailyBackup();
     const result = await storage.load();
-    return { ...result, dataDir: storage.dir };
+    return { ...result, dataDir: storage.dir, lastBackup: await storage.lastBackupTime() };
   } catch (error) {
     return { data: null, error: String(error.message || error), dataDir: storage.dir };
   }
@@ -231,11 +431,9 @@ ipcMain.handle("workspace:save", async (_event, text) => {
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on("second-instance", () => {
-    if (!win) return;
-    if (win.isMinimized()) win.restore();
-    win.focus();
-  });
+  app.on("second-instance", () => showMain());
+  app.on("before-quit", () => { quitting = true; });
+  app.on("will-quit", () => globalShortcut.unregisterAll());
   app.whenReady().then(() => {
     const config = readConfig();
     let dataDir = config.dataDir || defaultDataDir();
@@ -255,8 +453,16 @@ if (!app.requestSingleInstanceLock()) {
       dataDir = defaultDataDir();
     }
     storage = new Storage(dataDir);
+    app.setAppUserModelId("local.archive.workspace");
     buildMenu();
     createWindow();
+    createTray();
+    const desktop = desktopSettings();
+    applyAutoStart(desktop.autoStart);
+    shortcutStatus = registerShortcuts(desktop.shortcuts);
+    warnShortcutClash(shortcutStatus, desktop.shortcuts);
+    if (TEST || process.env.ARCHIVE_EXPOSE) global.__archiveTest = { openSticky, sendToPage, desktopSettings, shortcutStatus: () => shortcutStatus, hasTray: () => Boolean(tray) };
   });
-  app.on("window-all-closed", () => app.quit());
+  // With the tray the app keeps running when windows close; without it, closing the main window quits.
+  app.on("window-all-closed", () => { if (!tray || quitting) app.quit(); });
 }

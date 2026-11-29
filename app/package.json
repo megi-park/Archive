@@ -20,7 +20,10 @@
     "files": [
       "main.js",
       "preload.js",
+      "preload-sticky.js",
       "storage.js",
+      "sticky.html",
+      "sticky.js",
       "package.json"
     ],
     "extraResources": [

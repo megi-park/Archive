@@ -10,7 +10,25 @@
 | 앱 | `%LOCALAPPDATA%\Programs\Archive\` (`resources\ui\index.html, app.js, style.css`) | 통째로 교체 |
 | 데이터 | `문서\Archive 데이터\workspace.json` | 건드리지 않음 |
 | 백업 | `문서\Archive 데이터\backups\` | 실행할 때 하루 1개 자동 생성 (최근 30일 보관), 변환·가져오기 전 백업은 지우지 않음 |
-| 앱 설정 | `%APPDATA%\Archive\config.json` (데이터 폴더 위치만 저장) | 건드리지 않음 |
+| PC별 앱 설정 | `%APPDATA%\Archive\config.json` | 건드리지 않음 |
+
+`config.json`에는 이 PC에서만 쓰는 값이 들어갑니다: 데이터 폴더 위치, Windows 시작 시 자동 실행, 닫아도 트레이에 남기기, 전역 단축키.
+
+## 데스크톱 전용 기능 (항상 exe에 포함됨)
+
+이 기능들은 `main.js`, `preload.js`, `sticky.html`, `sticky.js`, `preload-sticky.js`에 들어 있어서 `npm run dist`로 만드는 모든 exe에 자동으로 들어갑니다. 따로 켜는 빌드 옵션은 없습니다.
+
+| 기능 | 기본값 | 바꾸는 곳 |
+|---|---|---|
+| Windows 시작 시 자동 실행 (트레이에서 조용히 시작, `--hidden`) | 켜짐 | 앱 > 설정 > 데스크톱 앱 |
+| 창의 X를 눌러도 트레이(시계 옆)에 남기기. 완전 종료는 트레이 아이콘 > 종료 | 켜짐 | 앱 > 설정 > 데스크톱 앱 |
+| 빠른 메모 스티커 띄우기 (어디서든) | `Ctrl+Alt+A` | 앱 > 설정 > 데스크톱 앱 |
+| 빠른 메모 목록 열기 (지금 모니터 맨 앞으로) | `Ctrl+Alt+S` | 앱 > 설정 > 데스크톱 앱 |
+| 달력(월) 바로 열기 | `Ctrl+Alt+H` | 앱 > 설정 > 데스크톱 앱 |
+
+- 단축키가 다른 프로그램과 겹치면: 앱을 켤 때 Windows 알림으로 알려주고, 설정 화면에 경고가 나옵니다. 설정에서 바꿀 때 겹치는 조합은 저장되지 않습니다.
+- 스티커에 적은 메모는 앱의 **빠른 메모**로 저장됩니다(`workspace.json`의 `quickMemos`). 메모를 누르면 빈칸을 채워 할 일/일정으로 옮길 수 있습니다.
+- 자동 실행 등록은 설치된 exe에서만 합니다(개발 실행이나 테스트에서는 등록하지 않음).
 
 ## 처음 준비 (이 폴더를 새로 받았을 때)
 
@@ -23,10 +41,14 @@ npm install
 1. `Archive-HTML.html`을 수정합니다. (브라우저에서 열어 확인 가능)
 2. `package.json`의 `"version"`을 올립니다. 예: `1.0.0` → `1.1.0`
 3. 데이터 형식이 바뀌었다면 `storage.js`의 `DATA_VERSION`을 올리고 `migrations`에 변환 단계를 추가합니다. (기존 값은 지우지 말고 새 칸만 채우기)
-4. 테스트하고 설치 파일을 만듭니다.
+4. 테스트하고 설치 파일을 만듭니다. (`build-ui`가 스크립트 문법 오류를 발견하면 빌드를 멈춥니다)
 
 ```powershell
 npm test
+```
+
+```powershell
+npx electron scripts/check-desktop.js
 ```
 
 ```powershell
@@ -35,12 +57,8 @@ npm run dist
 
 5. `dist\Archive-Setup-<버전>.exe`만 배포합니다. 실행하면 기존 앱 위에 덮어서 설치되고, 데이터는 그대로 남습니다.
 
-## 브라우저에서 쓰던 데이터를 앱으로 옮기기 (한 번만)
+`check-desktop.js`는 이 PC에서 트레이와 단축키가 실제로 등록되는지(다른 프로그램과 겹치지 않는지) 몇 초 동안 확인합니다.
 
-1. 브라우저에서 `Archive-HTML.html`을 열고 F12 → Console 탭에 아래를 붙여넣고 Enter를 누릅니다.
+## 브라우저에서 쓰던 데이터를 앱으로 옮기기
 
-```js
-indexedDB.open("archive-preview-workspace",1).onsuccess=e=>{e.target.result.transaction("workspace").objectStore("workspace").get("current").onsuccess=r=>{if(!r.target.result){alert("저장된 데이터가 없습니다.");return;}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(r.target.result)],{type:"application/json"}));a.download="archive-browser-data.json";a.click();};};
-```
-
-2. 앱에서 **파일 > 데이터 가져오기 (JSON)…** 로 내려받은 파일을 선택합니다. (현재 데이터는 먼저 backups에 보관됩니다)
+브라우저에서 `Archive-HTML.html`을 열고 **설정 > 데이터 내보내기**로 JSON을 받은 뒤, 앱의 **설정 > 데이터 가져오기**(또는 **파일 > 데이터 가져오기**)로 불러옵니다.

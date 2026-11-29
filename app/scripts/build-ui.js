@@ -28,6 +28,13 @@ const adapter = `
 /* ===== Archive desktop adapter (added by app/scripts/build-ui.js) ===== */
 let desktopReady = false;
 let desktopFolder = "";
+let desktopBackupAt = null;
+function showBackupInfo() {
+  const info = element("backup-info");
+  if (!info) return;
+  info.textContent = desktopBackupAt ? "마지막 백업 " + shortStamp(desktopBackupAt) : "아직 백업 없음";
+  info.title = "자동 백업: 앱을 처음 여는 날마다 1개 (데이터 폴더의 backups)";
+}
 function storageError(message) {
   const error = element("storage-error");
   error.hidden = false;
@@ -45,6 +52,7 @@ async function restoreWorkspace() {
   if (!window.archiveApp) { storageError("데스크톱 앱 연결을 찾지 못했습니다."); return; }
   const result = await window.archiveApp.load();
   desktopFolder = result.dataDir || "";
+  desktopBackupAt = result.lastBackup || null;
   if (result.error) {
     storageError("데이터 파일을 읽지 못했습니다: " + result.error);
     return; // desktopReady stays false so nothing overwrites the file
@@ -68,8 +76,12 @@ async function restoreWorkspace() {
 const anchor = /\nstart\(\);\n\}\)\(\);\s*$/;
 if (!anchor.test(script)) fail("스크립트 끝의 'start(); })();' 위치를 찾지 못했습니다.");
 script = script.replace(anchor, "\n" + adapter + "\nstart();\n})();\n");
-for (const name of ["function saveWorkspace()", "function restoreWorkspace()", "function storageError()", "function trackHistory()"])
+for (const name of ["function saveWorkspace()", "function restoreWorkspace()", "function storageError()", "function trackHistory()", "function showBackupInfo()"])
   if (!scripts[0][1].includes(name)) fail("원본에서 '" + name + "'을(를) 찾지 못했습니다. 저장 방식이 바뀌었는지 확인하세요.");
+
+// A script with a syntax error would leave the app blank: stop the build instead.
+try { new (require("vm").Script)(script, { filename: "app.js" }); }
+catch (error) { fail("app.js 문법 오류: " + error.message + "\n" + String(error.stack || "").split("\n").slice(0, 3).join("\n")); }
 
 // 4. Page: same markup, styles and script moved to files, plus a strict content policy.
 const csp = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +

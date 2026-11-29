@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>빠른 메모</title>
+<style>
+:root { color-scheme: light dark; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex; flex-direction: column;
+  font: 14px/1.5 ui-sans-serif, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
+  color: light-dark(#37352f, #d4d4d4);
+  background: light-dark(#fffdf3, #23211a);
+  border: 1px solid light-dark(#e9e4cf, #3a3628);
+  border-top: 4px solid light-dark(#f2c94c, #b8962e);
+  -webkit-font-smoothing: antialiased;
+}
+.bar { display: flex; align-items: center; gap: 6px; padding: 6px 6px 4px 12px; -webkit-app-region: drag; user-select: none; }
+.label { flex: 1; font-size: 12px; font-weight: 600; color: light-dark(#787774, #9b9b9b); }
+button {
+  -webkit-app-region: no-drag; font: inherit; color: inherit; cursor: pointer;
+  border: 1px solid transparent; border-radius: 6px; background: transparent; padding: 2px 8px; min-height: 26px;
+}
+button:hover { background: light-dark(rgba(55,53,47,.08), rgba(255,255,255,.08)); }
+.close { width: 26px; padding: 0; font-size: 16px; line-height: 1; }
+main { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 0 12px; min-height: 0; }
+input, textarea {
+  font: inherit; color: inherit; width: 100%; border: 1px solid transparent; border-radius: 6px;
+  background: light-dark(rgba(255,255,255,.7), rgba(255,255,255,.05)); padding: 6px 8px; outline: none;
+}
+input { font-weight: 600; font-size: 15px; }
+textarea { flex: 1; min-height: 0; resize: none; }
+input:focus, textarea:focus { border-color: light-dark(#2383e2, #529cca); background: light-dark(#fff, rgba(255,255,255,.08)); }
+footer { display: flex; align-items: center; gap: 8px; padding: 8px 12px 10px; }
+.status { flex: 1; font-size: 11.5px; color: light-dark(#a5a29e, #7f7f7f); }
+.primary { background: #2383e2; color: #fff; font-weight: 600; padding: 3px 14px; }
+.primary:hover { background: #0077d4; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <span class="label">빠른 메모</span>
+  <button type="button" id="list" title="Archive에서 빠른 메모 목록 열기">목록</button>
+  <button type="button" id="close" class="close" title="닫기 (Esc) · 적은 내용은 저장됩니다" aria-label="닫기">×</button>
+</header>
+<main>
+  <input id="title" maxlength="120" autocomplete="off" aria-label="제목" placeholder="제목">
+  <textarea id="body" maxlength="5000" aria-label="내용" placeholder="내용"></textarea>
+</main>
+<footer>
+  <span class="status" id="status">Ctrl+Enter 저장 · Esc 닫기(자동 저장)</span>
+  <button type="button" id="save" class="primary">저장</button>
+</footer>
+<script src="sticky.js"></script>
+</body>
+</html>

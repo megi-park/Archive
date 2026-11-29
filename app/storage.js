@@ -104,6 +104,18 @@ class Storage {
     }
     return { data, version: Math.max(fileVersion, DATA_VERSION), notice };
   }
+  // When the newest backup file was made (creation time; a copied file keeps the original's modified time).
+  async lastBackupTime() {
+    if (!fs.existsSync(this.backupDir)) return null;
+    let newest = 0;
+    for (const name of await fsp.readdir(this.backupDir)) {
+      if (!name.endsWith(".json")) continue;
+      const info = await fsp.stat(path.join(this.backupDir, name)).catch(() => null);
+      if (!info) continue;
+      newest = Math.max(newest, info.birthtimeMs || info.mtimeMs);
+    }
+    return newest ? new Date(newest).toISOString() : null;
+  }
   async newestBackup() {
     if (!fs.existsSync(this.backupDir)) return null;
     const names = (await fsp.readdir(this.backupDir)).filter(name => name.endsWith(".json"));

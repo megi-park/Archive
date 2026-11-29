@@ -5,6 +5,7 @@ const os = require("os");
 const path = require("path");
 
 const base = fs.mkdtempSync(path.join(os.tmpdir(), "archive-test-"));
+process.env.ARCHIVE_TEST = "1";
 process.env.ARCHIVE_USER_DATA = path.join(base, "userdata");
 process.env.ARCHIVE_DATA_DIR = path.join(base, "data");
 const dataFile = path.join(process.env.ARCHIVE_DATA_DIR, "workspace.json");
@@ -17,7 +18,11 @@ function check(name, ok, detail = "") {
 
 require("../main.js");
 
+let started = false;
 app.on("browser-window-created", (_event, win) => {
+  // Only the main window runs the checks (sticky memo windows open later).
+  if (started) return;
+  started = true;
   win.webContents.once("did-finish-load", () => run(win).catch(error => {
     results.push("FAIL exception — " + error.stack);
   }).finally(() => {
@@ -93,6 +98,35 @@ async function run(win) {
   win.webContents.reload();
   await loaded(win);
   check("data persists after reload", readData().items.some(item => item.title === "스모크 테스트 일정"));
+  const backupLine = await js(win, `document.querySelector('[data-bind="backup-info"]').textContent`);
+  check("sidebar shows last backup", backupLine.startsWith("마지막 백업 20"), backupLine);
+
+  // Sticky quick memo window → saved into 빠른 메모 in the data file.
+  const sticky = global.__archiveTest.openSticky();
+  await new Promise(resolve => sticky.webContents.once("did-finish-load", resolve));
+  await sticky.webContents.executeJavaScript(`(() => {
+    document.getElementById("title").value = "스티커 제목";
+    document.getElementById("body").value = "스티커 내용";
+    document.getElementById("save").click();
+  })()`);
+  await wait(900);
+  const memos = readData().quickMemos || [];
+  check("sticky memo saved to 빠른 메모", memos.some(memo => memo.title === "스티커 제목" && memo.body === "스티커 내용"), memos.length + "개");
+  check("sticky window closes after save", sticky.isDestroyed());
+
+  // Shortcut commands reach the page.
+  global.__archiveTest.sendToPage({ type: "open-quick" });
+  await wait(300);
+  check("open-quick command shows 빠른 메모", (await js(win, `document.querySelector('[data-bind="heading"]').textContent`)) === "빠른 메모");
+  global.__archiveTest.sendToPage({ type: "open-calendar" });
+  await wait(300);
+  check("open-calendar command shows month view", await js(win, `document.querySelector('[data-bind="heading"]').textContent === "달력" && !document.querySelector('[data-bind="days"]').hidden`));
+
+  // Desktop settings are readable from the settings page.
+  const desktop = await js(win, `window.archiveApp.getDesktopSettings()`);
+  check("desktop settings defaults", desktop.settings.autoStart === true && desktop.settings.closeToTray === true && desktop.settings.shortcuts.newMemo === "Control+Alt+A", JSON.stringify(desktop.settings.shortcuts));
+  const changed = await js(win, `window.archiveApp.setDesktopSettings({closeToTray:false, shortcuts:{newMemo:"Control+Alt+Shift+A", calendar:"bad value"}})`);
+  check("desktop settings change saved", changed.settings.closeToTray === false && changed.settings.shortcuts.newMemo === "Control+Alt+Shift+A" && changed.settings.shortcuts.calendar === "Control+Alt+H");
 
   // Migration: an old file without version/owner gets upgraded, with a backup first.
   const old = readData();
