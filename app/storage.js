@@ -3,9 +3,19 @@
 const fs = require("fs");
 const fsp = fs.promises;
 const path = require("path");
+const crypto = require("crypto");
 
 // Bump this when the data format changes, and add a step to `migrations`.
-const DATA_VERSION = 1;
+// v2 (1.2.0): images live as files in <data folder>/attachments instead of inside workspace.json.
+const DATA_VERSION = 2;
+const ATTACHMENTS = "attachments";
+// How notes point at an image file. The app serves these through its own "archive-img" protocol.
+const IMAGE_URL = "archive-img://attachments/";
+const IMAGE_NAME = /^[a-f0-9]{64}\.(png|jpg|gif|webp|bmp)$/;
+const DATA_IMAGE = /data:image\/(png|jpeg|gif|webp|bmp);base64,([A-Za-z0-9+/=]+)/g;
+const IMAGE_REF = /archive-img:\/\/attachments\/([a-f0-9]{64}\.(?:png|jpg|gif|webp|bmp))/g;
+const EXTENSION = { png: "png", jpeg: "jpg", gif: "gif", webp: "webp", bmp: "bmp" };
+const MIME = { png: "image/png", jpg: "image/jpeg", gif: "image/gif", webp: "image/webp", bmp: "image/bmp" };
 const KEEP_DAILY_BACKUPS = 30;
 const DATA_FILE = "workspace.json";
 
@@ -46,6 +56,51 @@ class Storage {
     this.dir = dataDir;
     this.file = path.join(dataDir, DATA_FILE);
     this.backupDir = path.join(dataDir, "backups");
+    this.attachDir = path.join(dataDir, ATTACHMENTS);
+  }
+  // ---------- Images as files ----------
+  // Writes one image (named by its content, so the same image is stored once), then reads it back
+  // and compares byte for byte. Throws if anything does not match.
+  async saveImage(buffer, type) {
+    const extension = EXTENSION[type];
+    if (!extension || !buffer.length) throw new Error("지원하지 않는 이미지 형식입니다.");
+    const name = crypto.createHash("sha256").update(buffer).digest("hex") + "." + extension;
+    const file = path.join(this.attachDir, name);
+    await fsp.mkdir(this.attachDir, { recursive: true });
+    const existing = await fsp.readFile(file).catch(() => null);
+    if (!existing || !existing.equals(buffer)) {
+      await fsp.writeFile(file + ".tmp", buffer);
+      await fsp.rename(file + ".tmp", file);
+      const check = await fsp.readFile(file);
+      if (!check.equals(buffer)) throw new Error("이미지 저장 확인에 실패했습니다: " + name);
+    }
+    return IMAGE_URL + name;
+  }
+  // Moves every inline image (data:image/…;base64) in a JSON/HTML text into attachments.
+  // Returns the text with references instead; the text is unchanged unless every image succeeded.
+  async externalizeImages(text) {
+    const found = new Map();
+    for (const match of text.matchAll(DATA_IMAGE)) {
+      if (found.has(match[0])) continue;
+      found.set(match[0], await this.saveImage(Buffer.from(match[2], "base64"), match[1]));
+    }
+    let result = text;
+    for (const [inline, reference] of found) result = result.split(inline).join(reference);
+    return { text: result, count: found.size };
+  }
+  // The reverse, for exports that must carry their images (sharing a JSON with someone else).
+  async inlineImages(text) {
+    const names = new Set([...text.matchAll(IMAGE_REF)].map(match => match[1]));
+    let result = text;
+    for (const name of names) {
+      const buffer = await fsp.readFile(path.join(this.attachDir, name)).catch(() => null);
+      if (!buffer) continue;
+      result = result.split(IMAGE_URL + name).join("data:" + MIME[name.split(".").pop()] + ";base64," + buffer.toString("base64"));
+    }
+    return { text: result, count: names.size };
+  }
+  imagePath(name) {
+    return IMAGE_NAME.test(name) ? path.join(this.attachDir, name) : null;
   }
   async ensureDirs() {
     await fsp.mkdir(this.backupDir, { recursive: true });
@@ -90,15 +145,29 @@ class Storage {
     const fileVersion = Number.isInteger(data.version) ? data.version : 0;
     let notice = "";
     if (fileVersion < DATA_VERSION) {
+      // Full copy first (images included), so nothing can be lost whatever happens next.
       await this.backup("before-v" + DATA_VERSION + "-" + timeStamp());
-      let version = fileVersion;
-      while (version < DATA_VERSION) {
-        data = (migrations[version] || (d => d))(data);
-        version++;
+      const original = data;
+      try {
+        let version = fileVersion;
+        let moved = 0;
+        while (version < DATA_VERSION) {
+          if (version === 1) {
+            // v1 → v2: images out of the JSON into attachments (each one written and checked).
+            const result = await this.externalizeImages(JSON.stringify(data));
+            data = JSON.parse(result.text);
+            moved = result.count;
+          } else data = (migrations[version] || (d => d))(data);
+          version++;
+        }
+        data.version = DATA_VERSION;
+        await this.writeNow(JSON.stringify(data));
+        notice = "데이터를 새 형식(v" + DATA_VERSION + ")으로 바꿨습니다." +
+          (moved ? " 이미지 " + moved + "개를 attachments 폴더로 옮겼습니다." : "") + " 바꾸기 전 파일은 backups 폴더에 있습니다.";
+      } catch (error) {
+        // Keep using the data exactly as it was; the next start tries again.
+        return { data: original, version: fileVersion, notice: "이미지를 attachments 폴더로 옮기지 못했습니다 (" + error.message + "). 데이터는 그대로이며 다음 실행 때 다시 시도합니다." };
       }
-      data.version = DATA_VERSION;
-      await this.writeNow(JSON.stringify(data));
-      notice = "데이터를 새 형식(v" + DATA_VERSION + ")으로 변환했습니다. 변환 전 파일은 backups 폴더에 있습니다.";
     } else if (fileVersion > DATA_VERSION) {
       notice = "이 데이터는 더 새로운 버전의 Archive에서 저장되었습니다. 앱을 최신 버전으로 업데이트하세요.";
     }
@@ -153,8 +222,11 @@ class Storage {
   async drain() {
     try {
       while (this.pending !== null) {
-        const text = this.pending;
+        let text = this.pending;
         this.pending = null;
+        // Safety net: an inline image that slipped through is moved to attachments before writing.
+        // If the folder cannot be written, save with the images still inside rather than not saving.
+        if (text.includes("data:image/")) text = await this.externalizeImages(text).then(result => result.text, () => text);
         await this.writeNow(text);
       }
     } finally {
@@ -166,4 +238,4 @@ class Storage {
   }
 }
 
-module.exports = { Storage, DATA_VERSION, DATA_FILE, isWorkspace, stamp, timeStamp };
+module.exports = { Storage, DATA_VERSION, DATA_FILE, IMAGE_URL, isWorkspace, stamp, timeStamp };

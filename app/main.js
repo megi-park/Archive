@@ -1,8 +1,11 @@
-const { app, BrowserWindow, ipcMain, dialog, shell, Menu, Tray, globalShortcut, nativeImage, screen, Notification, nativeTheme } = require("electron");
+const { app, BrowserWindow, ipcMain, dialog, shell, Menu, Tray, globalShortcut, nativeImage, screen, Notification, nativeTheme, protocol, net, clipboard, ClipboardItem } = require("electron");
+const { pathToFileURL } = require("url");
+// Images in notes are files in <data folder>/attachments, shown through "archive-img://attachments/<name>".
+protocol.registerSchemesAsPrivileged([{ scheme: "archive-img", privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
 const fs = require("fs");
 const fsp = fs.promises;
 const path = require("path");
-const { Storage, DATA_VERSION, DATA_FILE, isWorkspace, timeStamp } = require("./storage");
+const { Storage, DATA_VERSION, DATA_FILE, IMAGE_URL, isWorkspace, timeStamp } = require("./storage");
 
 // ARCHIVE_TEST: automated tests run without the tray, global shortcuts or the Windows login item.
 const TEST = Boolean(process.env.ARCHIVE_TEST);
@@ -153,6 +156,20 @@ function createTray() {
   tray.on("click", showMain);
 }
 
+// The page writes about 1 s after typing stops; ask it to hand over what is pending now,
+// then wait for the file write. (Used before hiding, closing, reloading or swapping data.)
+function flushPage() {
+  return new Promise(resolve => {
+    if (!win || win.isDestroyed() || !pageReady) { resolve(); return; }
+    let timer = null;
+    const onFlushed = event => { if (event.sender === win.webContents) done(); };
+    const done = () => { clearTimeout(timer); ipcMain.removeListener("app:flushed", onFlushed); resolve(); };
+    timer = setTimeout(done, 800);
+    ipcMain.on("app:flushed", onFlushed);
+    win.webContents.send("app:command", { type: "flush" });
+  }).then(() => storage.flush());
+}
+
 function uiFile() {
   return app.isPackaged
     ? path.join(process.resourcesPath, "ui", "index.html")
@@ -191,8 +208,8 @@ function createWindow() {
     // X button with "닫아도 트레이에 남겨두기": hide instead of quitting, so shortcuts keep working.
     if (!quitting && tray && desktopSettings().closeToTray) {
       event.preventDefault();
-      storage.flush();
       win.hide();
+      flushPage();
       if (!trayHintShown && Notification.isSupported()) {
         trayHintShown = true;
         new Notification({ title: "Archive는 트레이에서 계속 실행 중입니다", body: "시계 옆 아이콘을 누르면 다시 열립니다. 완전히 끄려면 아이콘 메뉴의 ‘종료’를 누르세요." }).show();
@@ -202,7 +219,7 @@ function createWindow() {
     // Make sure the last change reaches the disk before the window closes.
     if (allowClose) return;
     event.preventDefault();
-    storage.flush().finally(() => { allowClose = true; quitting = true; win.close(); });
+    flushPage().finally(() => { allowClose = true; quitting = true; win.close(); });
   });
   win.on("closed", () => { win = null; app.quit(); });
 }
@@ -263,10 +280,15 @@ ipcMain.handle("desktop:set", (_event, partial) => {
 });
 
 async function reloadWithFlush() {
-  await storage.flush();
+  await flushPage();
   win.webContents.reload();
 }
 
+// Image files travel with the data when the data folder changes (existing files are kept, never overwritten).
+async function copyAttachments(target) {
+  if (!fs.existsSync(storage.attachDir)) return;
+  await fsp.cp(storage.attachDir, path.join(target, "attachments"), { recursive: true, force: false, errorOnExist: false });
+}
 async function chooseDataFolder() {
   const picked = await dialog.showOpenDialog(win, {
     title: "데이터 폴더 선택",
@@ -276,7 +298,7 @@ async function chooseDataFolder() {
   if (picked.canceled || !picked.filePaths[0]) return;
   const target = picked.filePaths[0];
   if (path.resolve(target) === path.resolve(storage.dir)) return;
-  await storage.flush();
+  await flushPage();
   const targetFile = path.join(target, DATA_FILE);
   if (fs.existsSync(targetFile)) {
     const answer = await dialog.showMessageBox(win, {
@@ -294,10 +316,12 @@ async function chooseDataFolder() {
       const other = new Storage(target);
       await other.backup("replaced-" + timeStamp());
       if (fs.existsSync(storage.file)) await fsp.copyFile(storage.file, targetFile);
+      await copyAttachments(target);
     }
   } else {
     await fsp.mkdir(path.join(target, "backups"), { recursive: true });
     if (fs.existsSync(storage.file)) await fsp.copyFile(storage.file, targetFile);
+    await copyAttachments(target);
   }
   writeConfig({ ...readConfig(), dataDir: target });
   storage.setDir(target);
@@ -336,21 +360,23 @@ async function importData() {
     noLink: true
   });
   if (answer.response !== 0) return;
-  await storage.flush();
+  await flushPage();
   await storage.backup("before-import-" + timeStamp());
-  await storage.writeNow(JSON.stringify(incoming));
+  incoming.version = Math.max(Number(incoming.version) || 0, 1);
+  await storage.writeNow((await storage.externalizeImages(JSON.stringify(incoming))).text);
   await reloadWithFlush();
 }
 
 async function exportData() {
-  await storage.flush();
+  await flushPage();
   const picked = await dialog.showSaveDialog(win, {
     title: "데이터 내보내기",
     defaultPath: path.join(app.getPath("documents"), "Archive-백업-" + timeStamp() + ".json"),
     filters: [{ name: "Archive 데이터", extensions: ["json"] }]
   });
   if (picked.canceled || !picked.filePath) return;
-  await fsp.copyFile(storage.file, picked.filePath);
+  const exported = await storage.inlineImages(await fsp.readFile(storage.file, "utf8"));
+  await fsp.writeFile(picked.filePath, exported.text, "utf8");
   shell.showItemInFolder(picked.filePath);
 }
 
@@ -417,6 +443,30 @@ ipcMain.handle("workspace:load", async () => {
     return { data: null, error: String(error.message || error), dataDir: storage.dir };
   }
 });
+// Images: page ↔ attachments folder.
+ipcMain.handle("images:externalize", async (_event, text) => {
+  if (typeof text !== "string") return { text: "", count: 0 };
+  try { return await storage.externalizeImages(text); }
+  catch (error) { return { text, count: 0, error: String(error.message || error) }; }
+});
+ipcMain.handle("images:inline", async (_event, text) => {
+  if (typeof text !== "string") return { text: "", count: 0 };
+  return storage.inlineImages(text);
+});
+// Puts a note image on the Windows clipboard as a picture (for PowerPoint, Excel, …).
+// PNG and JPEG are read here; other formats return false and the page converts them itself.
+ipcMain.handle("images:copy", async (_event, src) => {
+  if (typeof src !== "string") return false;
+  let image = null;
+  if (src.startsWith(IMAGE_URL)) {
+    const file = storage.imagePath(src.slice(IMAGE_URL.length));
+    if (file && fs.existsSync(file)) image = nativeImage.createFromPath(file);
+  } else if (/^data:image\/(png|jpeg);base64,/.test(src)) image = nativeImage.createFromDataURL(src);
+  if (!image || image.isEmpty()) return false;
+  // Electron 45+: written as image/png, which Windows also offers as Bitmap/DIB to Office.
+  await clipboard.write([new ClipboardItem({ "image/png": new Blob([image.toPNG()], { type: "image/png" }) })]);
+  return true;
+});
 ipcMain.handle("workspace:save", async (_event, text) => {
   if (typeof text !== "string") return { ok: false, error: "잘못된 데이터" };
   try {
@@ -435,6 +485,13 @@ if (!app.requestSingleInstanceLock()) {
   app.on("before-quit", () => { quitting = true; });
   app.on("will-quit", () => globalShortcut.unregisterAll());
   app.whenReady().then(() => {
+    // Serve attachment images to the page (only names made by the app: sha256 + image extension).
+    protocol.handle("archive-img", request => {
+      const url = new URL(request.url);
+      const file = url.host === "attachments" ? storage?.imagePath(decodeURIComponent(url.pathname.slice(1))) : null;
+      if (!file || !fs.existsSync(file)) return new Response("not found", { status: 404 });
+      return net.fetch(pathToFileURL(file).toString());
+    });
     const config = readConfig();
     let dataDir = config.dataDir || defaultDataDir();
     if (config.dataDir && !fs.existsSync(config.dataDir)) {

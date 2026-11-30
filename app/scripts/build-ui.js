@@ -40,10 +40,15 @@ function storageError(message) {
   error.hidden = false;
   error.textContent = message || "데이터 파일을 저장하지 못했습니다. 파일 > 데이터 폴더 열기에서 폴더를 확인하세요.";
 }
+let lastSavedJson = null;
 function saveWorkspace() {
-  trackHistory();
+  // trackHistory() makes the JSON text once; reuse it, and skip the write when nothing changed.
+  const text = trackHistory();
   if (!desktopReady || !window.archiveApp) return;
-  window.archiveApp.save(JSON.stringify(data)).then(result => {
+  const json = text ?? JSON.stringify(data);
+  if (json === lastSavedJson) return;
+  lastSavedJson = json;
+  window.archiveApp.save(json).then(result => {
     if (result && result.ok) element("storage-error").hidden = true;
     else storageError("데이터 파일을 저장하지 못했습니다: " + ((result && result.error) || "알 수 없는 오류"));
   }, () => storageError());
@@ -85,7 +90,7 @@ catch (error) { fail("app.js 문법 오류: " + error.message + "\n" + String(er
 
 // 4. Page: same markup, styles and script moved to files, plus a strict content policy.
 const csp = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
-  "img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'";
+  "img-src 'self' data: blob: archive-img:; font-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'";
 let page = html
   .replace(/<style>[\s\S]*?<\/style>/g, "")
   .replace(/<script>[\s\S]*?<\/script>/, '<script src="app.js"></script>')

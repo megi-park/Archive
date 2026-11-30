@@ -9,5 +9,11 @@ contextBridge.exposeInMainWorld("archiveApp", {
   setDesktopSettings: partial => ipcRenderer.invoke("desktop:set", partial),
   // Commands from shortcuts / tray / sticky memos, delivered once the page says it is ready.
   onCommand: callback => ipcRenderer.on("app:command", (_event, command) => callback(command)),
-  ready: () => ipcRenderer.send("app:ready")
+  ready: () => ipcRenderer.send("app:ready"),
+  // Images: move inline images to the attachments folder / put them back inside a text for export.
+  externalizeImages: text => ipcRenderer.invoke("images:externalize", text),
+  inlineImages: text => ipcRenderer.invoke("images:inline", text),
+  copyImage: src => ipcRenderer.invoke("images:copy", src),
+  // Answer to a "flush" command: everything typed has been handed to the app for saving.
+  flushed: () => ipcRenderer.send("app:flushed")
 });
