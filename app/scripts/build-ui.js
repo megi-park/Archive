@@ -22,6 +22,13 @@ const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
 if (scripts.length !== 1) fail("<script> 블록이 정확히 1개여야 합니다. (현재 " + scripts.length + "개)");
 let script = scripts[0][1];
 
+// 2b. Browser-only dummy data (see ../DEV-DUMMY-DATA.md) never goes into the exe.
+const dummyBlock = /\/\/ >>> DEV-DUMMY-DATA[\s\S]*?\/\/ <<< DEV-DUMMY-DATA\n?/g;
+const dummyCount = (script.match(dummyBlock) || []).length;
+script = script.replace(dummyBlock, "");
+if (/DEV-DUMMY-DATA|function devDummyData/.test(script)) fail("더미 데이터 블록을 완전히 지우지 못했습니다. 표시(>>> / <<< DEV-DUMMY-DATA)를 확인하세요.");
+if (dummyCount) console.log("[build-ui] 개발용 더미 데이터 블록 " + dummyCount + "개를 exe에서 제외했습니다.");
+
 // 3. Desktop adapter: replaces browser storage (IndexedDB) with workspace.json via the app.
 //    Function declarations placed later in the same scope override the originals.
 const adapter = `

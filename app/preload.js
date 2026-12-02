@@ -14,6 +14,13 @@ contextBridge.exposeInMainWorld("archiveApp", {
   externalizeImages: text => ipcRenderer.invoke("images:externalize", text),
   inlineImages: text => ipcRenderer.invoke("images:inline", text),
   copyImage: src => ipcRenderer.invoke("images:copy", src),
+  // 사내 웹: a separate, sandboxed view drawn over the page area (the web page itself gets nothing from here).
+  web: {
+    open: url => ipcRenderer.invoke("web:open", url),
+    bounds: rect => ipcRenderer.send("web:bounds", rect),
+    nav: action => ipcRenderer.send("web:nav", action),
+    onState: callback => ipcRenderer.on("web:state", (_event, state) => callback(state))
+  },
   // Answer to a "flush" command: everything typed has been handed to the app for saving.
   flushed: () => ipcRenderer.send("app:flushed")
 });

@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "archive-html",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["app/scripts/serve-html.js"],
+      "port": 5178
+    }
+  ]
+}

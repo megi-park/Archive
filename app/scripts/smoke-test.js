@@ -201,6 +201,35 @@ async function run(win) {
   // Export puts the images back inside, so the file works elsewhere.
   const exported = await js(win, `window.archiveApp.inlineImages(JSON.stringify({html:document.querySelector('[data-bind="note-body"]').innerHTML})).then(result => result.text)`);
   check("export carries images inside", exported.includes("data:image/png;base64,") && !exported.includes("archive-img://"));
+  // Plans saved before step links existed: same left → right order, and opening them is not an edit.
+  const oldPlan = readData();
+  const stamp = "2026-11-01T00:00:00.000Z";
+  oldPlan.flows.push({ id: 77, title: "예전 계획", project: "테스트 프로젝트", purpose: "", createdAt: stamp, updatedAt: stamp,
+    steps: ["가", "나", "다"].map((title, index) => ({ id: index + 1, title, memo: "", status: "todo", due: "2026-11-01", children: [] })) });
+  fs.writeFileSync(dataFile, JSON.stringify(oldPlan), "utf8");
+  win.webContents.reload();
+  await loaded(win);
+  const shownPlan = await js(win, `(async () => {
+    const r = document.querySelector("#archive-review");
+    r.querySelector('[data-page="projects"]').click();
+    r.querySelector('[data-plan-row="77"] .ar-plan-open, [data-project-open="테스트 프로젝트"]')?.click();
+    const picker = r.querySelector('[data-bind="flow-picker"]');
+    picker.value = "77"; picker.dispatchEvent(new Event("change", { bubbles: true }));
+    await new Promise(done => setTimeout(done, 200));
+    return [...r.querySelectorAll(".ar-flow-col")].map(col => col.textContent.replace(/[^가-힣]/g, "").slice(0, 1)).join(">") + " arrows=" + r.querySelectorAll("g[data-link-to]").length;
+  })()`);
+  check("old plan shows in the same order with arrows", shownPlan === "가>나>다 arrows=2", shownPlan);
+  global.__archiveTest.sendToPage({ type: "flush" });
+  await wait(600);
+  const keptPlan = readData().flows.find(flow => flow.id === 77);
+  check("old plan keeps its last-modified time", keptPlan.updatedAt === stamp, keptPlan.updatedAt);
+  await js(win, `(async () => {
+    const r = document.querySelector("#archive-review");
+    r.querySelector('[data-page="notes"]').click();
+    r.querySelector('[data-note-row="900"] .ar-note-row-open').click();
+    const imgs = [...r.querySelectorAll('[data-bind="note-body"] img')];
+    await Promise.all(imgs.map(img => img.decode().catch(() => null)));
+  })()`);
   // Right-click > 이미지 복사 puts the picture itself on the Windows clipboard (for PPT / Excel).
   const { clipboard, nativeImage } = require("electron");
   const keptText = await clipboard.readText();
