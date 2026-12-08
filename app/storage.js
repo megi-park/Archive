@@ -7,7 +7,11 @@ const crypto = require("crypto");
 
 // Bump this when the data format changes, and add a step to `migrations`.
 // v2 (1.2.0): images live as files in <data folder>/attachments instead of inside workspace.json.
-const DATA_VERSION = 2;
+// v3 (1.4.0): every record has a unique text id (not 1, 2, 3…), createdAt / updatedAt, projects have
+//             ids, and removed records leave a deletion record. The page (Archive-HTML.html,
+//             upgradeWorkspace) does the conversion when it opens the data; here the step only makes
+//             the full backup first (backups/workspace-before-v3-….json).
+const DATA_VERSION = 3;
 const ATTACHMENTS = "attachments";
 // How notes point at an image file. The app serves these through its own "archive-img" protocol.
 const IMAGE_URL = "archive-img://attachments/";
@@ -30,7 +34,9 @@ const migrations = {
       if (typeof item.owner !== "string") item.owner = "";
     }
     return data;
-  }
+  },
+  // 2 → 3: converted by the page (see DATA_VERSION above); nothing is removed or rewritten here.
+  2: data => data
 };
 
 function stamp(date = new Date()) {

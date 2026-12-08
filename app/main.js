@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, shell, Menu, Tray, globalShortcut, nativeImage, screen, Notification, nativeTheme, protocol, net, clipboard, ClipboardItem, WebContentsView } = require("electron");
+const { app, BrowserWindow, ipcMain, dialog, shell, Menu, Tray, globalShortcut, nativeImage, screen, Notification, nativeTheme, protocol, net, clipboard, ClipboardItem } = require("electron");
 const { pathToFileURL } = require("url");
 // Images in notes are files in <data folder>/attachments, shown through "archive-img://attachments/<name>".
 protocol.registerSchemesAsPrivileged([{ scheme: "archive-img", privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
@@ -223,56 +223,6 @@ function createWindow() {
   });
   win.on("closed", () => { win = null; app.quit(); });
 }
-
-// ---------- 사내 웹 (test): company web pages shown inside the main window ----------
-// A separate view, not the Archive page itself: no preload (so a web page can never reach Archive's data
-// or files), sandboxed, its own cookie / login storage ("persist:intranet"), http(s) only,
-// camera / microphone / location / notifications refused, new windows open in the same view.
-let webView = null;
-function sendWebState(extra = {}) {
-  if (!webView || !win || win.isDestroyed()) return;
-  const contents = webView.webContents;
-  win.webContents.send("web:state", { url: contents.getURL(), title: contents.getTitle(), loading: contents.isLoading(),
-    canGoBack: contents.navigationHistory.canGoBack(), canGoForward: contents.navigationHistory.canGoForward(), ...extra });
-}
-function ensureWebView() {
-  if (webView || !win) return webView;
-  webView = new WebContentsView({ webPreferences: { partition: "persist:intranet", contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, webSecurity: true } });
-  const contents = webView.webContents;
-  contents.session.setPermissionRequestHandler((_contents, permission, callback) => callback(["clipboard-sanitized-write", "fullscreen"].includes(permission)));
-  contents.on("will-navigate", (event, url) => { if (!/^https?:\/\//i.test(url)) event.preventDefault(); });
-  contents.setWindowOpenHandler(({ url }) => {
-    if (/^https?:\/\//i.test(url)) contents.loadURL(url);
-    return { action: "deny" };
-  });
-  for (const name of ["did-navigate", "did-navigate-in-page", "page-title-updated", "did-start-loading", "did-stop-loading"]) contents.on(name, () => sendWebState());
-  contents.on("did-fail-load", (_event, code, description, url, isMainFrame) => {
-    if (isMainFrame && code !== -3) sendWebState({ error: description + " (" + code + ")", url });
-  });
-  webView.setVisible(false);
-  win.contentView.addChildView(webView);
-  return webView;
-}
-ipcMain.handle("web:open", (_event, url) => {
-  if (typeof url !== "string" || !/^https?:\/\//i.test(url)) return false;
-  ensureWebView()?.webContents.loadURL(url).catch(() => {});
-  return true;
-});
-ipcMain.on("web:bounds", (_event, rect) => {
-  if (!webView) return;
-  if (!rect) { webView.setVisible(false); return; }
-  webView.setBounds({ x: Math.round(rect.x), y: Math.round(rect.y), width: Math.max(0, Math.round(rect.width)), height: Math.max(0, Math.round(rect.height)) });
-  webView.setVisible(true);
-});
-ipcMain.on("web:nav", (_event, action) => {
-  const contents = webView?.webContents;
-  if (!contents) return;
-  if (action === "back" && contents.navigationHistory.canGoBack()) contents.navigationHistory.goBack();
-  else if (action === "forward" && contents.navigationHistory.canGoForward()) contents.navigationHistory.goForward();
-  else if (action === "reload") contents.reload();
-  else if (action === "stop") contents.stop();
-  else if (action === "external" && /^https?:\/\//i.test(contents.getURL())) shell.openExternal(contents.getURL());
-});
 
 // ---------- Sticky quick-memo window ----------
 function openSticky() {

@@ -12,7 +12,7 @@ const zlib = require("zlib");
 const crypto = require("crypto");
 
 const EXE = path.join(__dirname, "..", "dist", "win-unpacked", "Archive.exe");
-const SCENARIOS = [["1주", 7], ["1개월", 30], ["6개월", 182], ["1년", 365], ["3년(참고)", 1095]]
+const SCENARIOS = [["1개월", 30], ["1년", 365], ["3년(참고)", 1095]]
   .filter(([, days]) => !process.env.PERF_DAYS || process.env.PERF_DAYS.split(",").includes(String(days)));
 const IMAGES_PER_DAY = 15, NOTES_PER_DAY = 3, ITEMS_PER_DAY = 4;
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -163,7 +163,7 @@ async function scenario(label, days, template, bigImages) {
     for (let attempt = 0; attempt < 600 && !ready; attempt++) {
       ready = await cdp.run(`(() => { const r = document.querySelector("#archive-review"); if (!r) return false;
         if (r.dataset.page !== "notes") r.querySelector('[data-page="notes"]')?.click();
-        return (r.querySelector('[data-bind="note-count"]')?.textContent || "").includes("${expectedNotes}개"); })()`).catch(() => false);
+        return r.querySelectorAll('[data-bind="note-table"] tbody tr').length === ${expectedNotes}; })()`).catch(() => false);
       if (!ready) await wait(50);
     }
     const startup = Date.now() - started;

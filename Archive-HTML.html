@@ -16,15 +16,13 @@
     <p class="ar-nav-label">개인 페이지</p>
     <nav class="ar-nav" aria-label="작업 공간">
       <button type="button" data-page="calendar" aria-current="page"><svg class="ar-ico" aria-hidden="true"><use href="#ar-i-calendar"></use></svg>달력</button>
-      <button type="button" data-page="items"><svg class="ar-ico" aria-hidden="true"><use href="#ar-i-items"></use></svg>일정 · 할 일</button>
+      <button type="button" data-page="items"><svg class="ar-ico" aria-hidden="true"><use href="#ar-i-items"></use></svg>할 일 목록</button>
       <button type="button" data-page="notes"><svg class="ar-ico" aria-hidden="true"><use href="#ar-i-note"></use></svg>노트</button>
       <button type="button" data-page="lots"><svg class="ar-ico" aria-hidden="true"><use href="#ar-i-lot"></use></svg>LOT 이력</button>
       <button type="button" data-page="projects"><svg class="ar-ico" aria-hidden="true"><use href="#ar-i-project"></use></svg>프로젝트</button>
       <button type="button" data-page="issues"><svg class="ar-ico" aria-hidden="true"><use href="#ar-i-issue"></use></svg>이슈 노트</button>
-      <button type="button" data-page="board"><svg class="ar-ico" aria-hidden="true"><use href="#ar-i-board"></use></svg>전체 업무 보드</button>
       <button type="button" data-page="quick"><svg class="ar-ico" aria-hidden="true"><use href="#ar-i-sticky"></use></svg>빠른 메모<span class="ar-nav-count" data-bind="quick-count" hidden></span></button>
       <button type="button" data-page="links"><svg class="ar-ico" aria-hidden="true"><use href="#ar-i-link"></use></svg>URL 저장소</button>
-      <button type="button" data-page="web"><svg class="ar-ico" aria-hidden="true"><use href="#ar-i-globe"></use></svg>사내 웹</button>
     </nav>
     <button type="button" class="ar-recent-toggle" data-action="recent-toggle" aria-expanded="false" aria-controls="ar-recent-list"><svg class="ar-ico" aria-hidden="true"><use href="#ar-i-clock"></use></svg>최근 편집<svg class="ar-ico ar-recent-chevron" aria-hidden="true"><use href="#ar-i-chevron"></use></svg></button>
     <div class="ar-recent-list" id="ar-recent-list" data-bind="recent-list" hidden></div>
@@ -74,21 +72,25 @@
       </section>
     </section>
 
-    <section data-panel="items" class="ar-sheet ar-items" aria-label="일정 및 할 일 목록" hidden>
-      <div class="ar-toolbar ar-filters" aria-label="일정 필터">
-        <button type="button" data-filter="all" aria-pressed="true">전체</button>
-        <button type="button" data-filter="today" aria-pressed="false">오늘</button>
-        <button type="button" data-filter="open" aria-pressed="false">미완료</button>
-        <button type="button" data-filter="done" aria-pressed="false">완료</button>
-        <span class="ar-kind-filter" role="group" aria-label="종류">
-          <button type="button" data-kind-filter="" aria-pressed="true">일정 + 할 일</button>
-          <button type="button" data-kind-filter="event" aria-pressed="false">일정만</button>
-          <button type="button" data-kind-filter="task" aria-pressed="false">할 일만</button>
+    <section data-panel="items" class="ar-sheet ar-items" aria-label="할 일 목록" hidden>
+      <div class="ar-toolbar ar-filters" aria-label="할 일 필터">
+        <span class="ar-kind-filter ar-item-views" role="group" aria-label="보기">
+          <button type="button" data-item-view="board" aria-pressed="true">보드</button>
+          <button type="button" data-item-view="list" aria-pressed="false">표</button>
         </span>
-        <label class="ar-item-tag-filter"><span>담당자</span> <select data-bind="item-owner-filter"></select></label>
+        <span class="ar-item-status-filters" role="group" aria-label="상태">
+          <button type="button" data-filter="all" aria-pressed="true">전체</button>
+          <button type="button" data-filter="today" aria-pressed="false">오늘</button>
+          <button type="button" data-filter="open" aria-pressed="false">미완료</button>
+          <button type="button" data-filter="done" aria-pressed="false">완료</button>
+        </span>
+        <span class="ar-subtle ar-item-count" data-bind="board-count"></span>
+        <label class="ar-item-tag-filter"><span>프로젝트</span> <select data-bind="board-project-filter"></select></label>
+        <label class="ar-item-tag-filter ar-item-tag-filter-2"><span>담당자</span> <select data-bind="item-owner-filter"></select></label>
         <label class="ar-item-tag-filter ar-item-tag-filter-2"><span>업무 태그</span> <select data-bind="item-tag-filter"></select></label>
       </div>
       <div data-bind="list"></div>
+      <div class="ar-items-board" data-bind="items-board-home" hidden></div>
     </section>
 
     <section data-panel="notes" class="ar-notes-layout" aria-label="노트 작업공간" hidden>
@@ -100,16 +102,32 @@
           <button type="button" data-doc-filter="favorite" aria-pressed="false">★ 즐겨찾기만</button>
           <button type="button" data-doc-filter="important" aria-pressed="false">⚑ 중요만</button>
         </div>
-        <span class="ar-subtle" data-bind="note-count"></span>
+        <label class="ar-item-tag-filter ar-lot-owner-search" data-bind="lot-owner-wrap" hidden><span>담당자</span> <input type="search" data-bind="lot-owner-filter" placeholder="예: ETCH" autocomplete="off" aria-label="담당자 검색"></label>
       </div>
       <div class="ar-sheet ar-note-table-wrap" data-bind="note-table" hidden></div>
       <p class="ar-sheet ar-empty" data-bind="note-empty" hidden></p>
       <div class="ar-sheet ar-note" data-bind="note-pane">
-        <div class="ar-note-title-row">
+        <div class="ar-note-title-row" data-bind="note-title-row">
+          <label class="ar-field ar-lot-root" data-bind="lot-root-field" hidden>
+            <span>ROOT_LOT_ID</span>
+            <input data-bind="lot-root" readonly tabindex="-1" aria-readonly="true" title="LOT_ID 앞 5글자가 자동으로 들어갑니다">
+          </label>
           <label class="ar-field">
             <span data-bind="note-title-label">제목</span>
             <input data-bind="note-title" autocomplete="off">
           </label>
+          <div class="ar-lot-fields" data-bind="lot-fields" hidden>
+            <label class="ar-field ar-lot-purpose"><span>목적</span><input data-lot-field="purpose" autocomplete="off"></label>
+            <div class="ar-field ar-lot-owner">
+              <span class="ar-lot-owner-label"><label for="ar-lot-owner">담당자</label><label class="ar-lot-manual" title="체크하면 직접 입력, 풀면 WF 배정 표의 '배정' 값으로 자동 입력"><input type="checkbox" data-bind="lot-owner-manual"> 수동</label></span>
+              <input id="ar-lot-owner" data-lot-field="owner" autocomplete="off">
+            </div>
+            <label class="ar-field ar-lot-wafers"><span>할당 WF</span><input data-lot-field="wafers" placeholder="예: 1, 3, 6" autocomplete="off"></label>
+            <div class="ar-field ar-lot-url">
+              <label for="ar-lot-url">결과 URL</label>
+              <div class="ar-lot-url-row"><input id="ar-lot-url" data-lot-field="resultUrl" placeholder="https://" autocomplete="off"><a data-bind="lot-url-open" target="_blank" rel="noopener" hidden>열기</a></div>
+            </div>
+          </div>
           <div class="ar-doc-actions" role="group" aria-label="문서 표시">
             <button type="button" data-doc-action="pinned" aria-label="상단 고정" data-tip="상단 고정"><svg class="ar-ico" aria-hidden="true"><use href="#ar-i-pin"></use></svg></button>
             <button type="button" data-doc-action="favorite" aria-label="즐겨찾기" data-tip="즐겨찾기"><svg class="ar-ico" aria-hidden="true"><use href="#ar-i-star"></use></svg></button>
@@ -117,6 +135,11 @@
             <button type="button" data-doc-action="trash" aria-label="휴지통으로 이동" data-tip="휴지통으로 이동"><svg class="ar-ico" aria-hidden="true"><use href="#ar-i-trash"></use></svg></button>
           </div>
         </div>
+        <div class="ar-lot-tabs" data-bind="lot-tabs" role="group" aria-label="LOT 화면" hidden>
+          <button type="button" data-lot-tab="wf" aria-pressed="false">WF 배정 <span class="ar-lot-wf-count" data-bind="lot-wf-count"></span></button>
+          <button type="button" data-lot-tab="note" aria-pressed="true">노트</button>
+        </div>
+        <div class="ar-lot-wf" data-bind="lot-wf" hidden></div>
         <div data-bind="note-editor-home"><div class="ar-shared-editor" data-bind="shared-editor">
         <div class="ar-note-tools" role="group" aria-label="문서 서식">
           <div class="ar-toolbar">
@@ -226,8 +249,8 @@
         <div class="ar-setting-row">
           <div><p class="ar-setting-name">시작 페이지</p><p class="ar-subtle">앱을 열면 처음 보여 줄 페이지입니다.</p></div>
           <select data-setting="startPage" aria-label="시작 페이지">
-            <option value="calendar">달력</option><option value="items">일정 · 할 일</option><option value="notes">노트</option>
-            <option value="lots">LOT 이력</option><option value="projects">프로젝트</option><option value="board">전체 업무 보드</option><option value="quick">빠른 메모</option><option value="links">URL 저장소</option>
+            <option value="calendar">달력</option><option value="items">할 일 목록</option><option value="notes">노트</option>
+            <option value="lots">LOT 이력</option><option value="projects">프로젝트</option><option value="quick">빠른 메모</option><option value="links">URL 저장소</option>
           </select>
         </div>
       </div>
@@ -460,34 +483,6 @@
         </div>
       </div>
     </section>
-    <section data-panel="web" class="ar-web" aria-label="사내 웹" hidden>
-      <div class="ar-sheet ar-web-bar">
-        <button type="button" data-web="back" aria-label="뒤로" title="뒤로">←</button>
-        <button type="button" data-web="forward" aria-label="앞으로" title="앞으로">→</button>
-        <button type="button" data-web="reload" aria-label="새로고침" title="새로고침">↻</button>
-        <form class="ar-web-form" data-bind="web-form">
-          <input data-bind="web-url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="사내 웹 주소 (예: http://intranet.company.com)" aria-label="웹 주소">
-          <button type="submit" class="ar-primary">이동</button>
-        </form>
-        <button type="button" data-web="bookmark">☆ 즐겨찾기에 추가</button>
-        <button type="button" data-web="external" title="기본 브라우저(Chrome · Edge)로 열기">브라우저로 열기</button>
-      </div>
-      <div class="ar-web-bookmarks" data-bind="web-bookmarks"></div>
-      <div class="ar-sheet ar-web-host" data-bind="web-host">
-        <div class="ar-web-empty" data-bind="web-empty">
-          <p class="ar-web-empty-title">사내 웹 (테스트)</p>
-          <p class="ar-subtle" data-bind="web-empty-text">위에 사내 웹 주소를 넣고 이동을 누르세요. 자주 쓰는 주소는 즐겨찾기에 추가해 두면 한 번에 열립니다.</p>
-        </div>
-      </div>
-    </section>
-    <section data-panel="board" class="ar-board-page" aria-label="전체 업무 보드" hidden>
-      <div class="ar-toolbar ar-board-filter">
-        <label for="ar-board-project">프로젝트</label>
-        <select id="ar-board-project" data-bind="board-project-filter"></select>
-        <span class="ar-subtle" data-bind="board-count"></span>
-      </div>
-      <div data-bind="board-home"></div>
-    </section>
     <section data-panel="links" class="ar-sheet ar-links" aria-label="URL 저장소" hidden>
       <div class="ar-toolbar ar-link-toolbar">
         <label class="ar-link-filter"><input type="checkbox" data-bind="link-favorites"> 즐겨찾기만 보기</label>
@@ -567,7 +562,7 @@
         <label class="ar-field"><span>업무 태그</span><input name="tags" aria-describedby="ar-tag-help"><small id="ar-tag-help">여러 태그는 쉼표로 구분합니다.</small></label>
         <label class="ar-field"><span>담당자</span><input name="owner" maxlength="40" autocomplete="off"></label>
       </div>
-      <label class="ar-field"><span>프로젝트</span><input name="project" list="ar-project-options" autocomplete="off"><datalist id="ar-project-options"></datalist></label>
+      <label class="ar-field"><span>프로젝트</span><input name="project" autocomplete="off" data-suggest="projects" placeholder="입력하거나 목록에서 고르기"></label>
       <label class="ar-field"><span>메모</span><textarea name="memo" rows="2"></textarea></label>
       <section data-bind="status-history" hidden><h3>상태 변경 이력</h3><div data-bind="history-entries"></div></section>
       <p class="ar-error" role="alert" data-bind="item-error" hidden></p>
@@ -615,7 +610,7 @@
       <h2 id="ar-flow-heading" data-bind="flow-dialog-title">계획 만들기</h2>
       <label class="ar-field"><span>계획 이름</span><input name="title" required maxlength="90" autocomplete="off"></label>
       <label class="ar-field"><span>목적</span><textarea name="purpose" rows="3" maxlength="500"></textarea></label>
-      <label class="ar-field"><span>연결할 프로젝트 (선택)</span><input name="project" list="ar-project-options" autocomplete="off"></label>
+      <label class="ar-field"><span>연결할 프로젝트 (선택)</span><input name="project" autocomplete="off" data-suggest="projects" placeholder="입력하거나 목록에서 고르기"></label>
       <div class="ar-toolbar ar-form-actions">
         <button type="button" class="ar-item-delete" data-action="delete-flow" hidden>계획 삭제</button>
         <button type="button" data-action="cancel">취소</button>
@@ -1119,27 +1114,6 @@
 #archive-review .ar-issue-box-done { background: light-dark(#2f8f55, #3b9e63); border-color: transparent; }
 #archive-review .ar-issue-check-title { font-weight: 600; }
 #archive-review .ar-issue-table td { white-space: nowrap; }
-/* 사내 웹 */
-#archive-review .ar-web { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
-#archive-review .ar-web-bar { display: flex; align-items: center; gap: 6px; padding: 8px 10px; }
-#archive-review .ar-web-bar > button { min-height: 32px; }
-#archive-review .ar-web-bar > [data-web="back"], #archive-review .ar-web-bar > [data-web="forward"], #archive-review .ar-web-bar > [data-web="reload"] { width: 32px; padding: 0; }
-#archive-review .ar-web-form { display: flex; flex: 1; gap: 6px; min-width: 0; }
-#archive-review .ar-web-form input { flex: 1; min-width: 0; }
-#archive-review .ar-web-bookmarks { display: flex; flex-wrap: wrap; gap: 6px; }
-#archive-review .ar-web-bookmarks[hidden] { display: none; }
-#archive-review .ar-web-chip { min-height: 26px; padding: 2px 10px; border-radius: 13px; font-size: 12.5px; }
-#archive-review .ar-web-host { position: relative; min-height: 420px; background: light-dark(#f7f6f3, #1e1e1e); overflow: hidden; }
-#archive-review .ar-web-empty { display: grid; place-content: center; gap: 6px; height: 100%; min-height: 380px; text-align: center; padding: 20px; }
-#archive-review .ar-web-empty[hidden] { display: none; }
-#archive-review .ar-web-empty-title { margin: 0; font-size: 16px; font-weight: 600; }
-@media (min-width: 721px) {
-  #archive-review[data-page="web"] .ar-workspace { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 16px; }
-  #archive-review[data-page="web"] .ar-workspace > * { flex: 0 0 auto; }
-  #archive-review [data-panel="web"]:not([hidden]) { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-  #archive-review [data-panel="web"] > * { flex: 0 0 auto; }
-  #archive-review [data-panel="web"] .ar-web-host { flex: 1 1 auto; }
-}
 #archive-review [data-bind="issue-list"] { position: relative; }
 #archive-review .ar-row-hidden td { opacity: .55; }
 #archive-review .ar-hidden-tag { margin-left: 6px; padding: 0 5px; border-radius: 4px; font-size: 11px; color: var(--ar-subtle); background: light-dark(#eeedeb, #2f2f2f); }
@@ -1246,12 +1220,14 @@
   display: flex; align-items: start; width: max-content; min-width: 100%;
   padding: 0; margin: 0; list-style: none;
 }
-#archive-review .ar-flow-lane { flex: 0 0 auto; position: relative; min-width: 155px; }
+#archive-review .ar-flow-lane { position: absolute; z-index: 1; width: 196px; }
+#archive-review .ar-flow-lane > .ar-step-group > .ar-flow-main { flex: 0 0 196px; width: 196px; box-sizing: border-box; }
+#archive-review .ar-flow-tree .ar-step-group { width: 172px; }
+#archive-review .ar-step-group > .ar-flow-fold { position: absolute; right: 4px; bottom: 3px; z-index: 2; min-width: 20px; min-height: 20px; padding: 0 3px; line-height: 1; border: 0; background: transparent; }
 /* Plan as a left → right graph: columns of steps, arrows drawn in an SVG layer behind the cards. */
-#archive-review .ar-flow-graph { position: relative; display: flex; align-items: start; gap: 52px; width: max-content; min-width: 100%; padding: 2px 10px 2px 0; }
-#archive-review .ar-flow-col { position: relative; z-index: 1; display: grid; align-content: start; gap: 16px; }
+#archive-review .ar-flow-graph { position: relative; min-width: 100%; }
 #archive-review .ar-flow-links { position: absolute; inset: 0 auto auto 0; z-index: 0; overflow: visible; pointer-events: none; }
-#archive-review .ar-flow-link { fill: none; stroke: light-dark(#a9b1bd, #6b7686); stroke-width: 1.6; }
+#archive-review .ar-flow-link { fill: none; stroke: light-dark(#c4c2bd, #4f4f4f); stroke-width: 1.3; }
 #archive-review .ar-flow-link-done { stroke: var(--ar-accent); }
 #archive-review .ar-flow-link-draft { stroke: var(--ar-accent); stroke-dasharray: 5 4; }
 #archive-review .ar-flow-arrow-head { fill: light-dark(#a9b1bd, #6b7686); }
@@ -1263,7 +1239,6 @@
   position: absolute; z-index: 3; top: 19px; left: calc(100% - 6px); width: 12px; height: 12px; border-radius: 50%;
   background: var(--ar-surface, #fff); border: 2px solid var(--ar-accent); cursor: crosshair; opacity: 0; transition: opacity .12s;
 }
-#archive-review .ar-step-group:has(.ar-flow-fold) .ar-flow-link-dot { left: calc(100% - 34px); }
 #archive-review .ar-flow-lane > .ar-step-group:hover .ar-flow-link-dot,
 #archive-review .ar-flow-lane > .ar-step-group:has([aria-pressed="true"]) .ar-flow-link-dot,
 #archive-review .ar-flow-graph:has(.ar-flow-link-draft) .ar-flow-link-dot { opacity: 1; }
@@ -1315,11 +1290,6 @@
   content: "연결 없음"; position: absolute; top: -9px; left: 8px; padding: 0 5px; border-radius: 4px; font-size: 10.5px; font-weight: 500;
   color: #fff; background: light-dark(#e08a1e, #c97a1a); pointer-events: none;
 }
-#archive-review .ar-flow-step[data-drop-side="parallel"] { outline: 2px dashed var(--ar-accent); outline-offset: 2px; }
-#archive-review .ar-flow-step[data-drop-side="parallel"]::after {
-  content: "병렬 단계로 놓기"; top: calc(100% + 4px); right: auto; height: auto; width: max-content; padding: 2px 5px;
-  background: var(--ar-action); color: var(--ar-action-text); font-size: 11px; z-index: 2;
-}
 #archive-review .ar-flow-lane[data-dragging], #archive-review .ar-flow-tree li[data-dragging] { opacity: .48; }
 #archive-review .ar-flow-gap {
   flex: 0 0 30px; align-self: stretch; padding-top: 14px; color: var(--ar-accent);
@@ -1327,18 +1297,15 @@
 }
 #archive-review .ar-flow-scroll[data-promote] .ar-flow-gap { border-color: var(--ar-line); border-style: dashed; }
 #archive-review .ar-flow-gap[data-drop-side="on"] { background: var(--ar-selected); outline: 2px solid var(--ar-accent); outline-offset: -2px; }
-#archive-review .ar-flow-lane[data-drop-side]::before {
-  content: ""; position: absolute; top: 0; bottom: 0; width: 3px;
-  background: var(--ar-accent); border-radius: 3px; z-index: 1;
-}
-#archive-review .ar-flow-lane[data-drop-side="before"]::before { left: -7px; }
-#archive-review .ar-flow-lane[data-drop-side="after"]::before { right: -7px; }
 #archive-review .ar-flow-step[data-drop-side]::after {
-  content: ""; position: absolute; height: 3px; left: 0; right: 0; z-index: 1;
+  content: ""; position: absolute; z-index: 1; height: 3px; left: 0; right: 0;
   border-radius: 2px; background: var(--ar-accent); pointer-events: none;
 }
-#archive-review .ar-flow-step[data-drop-side="before"]::after { top: -6px; }
-#archive-review .ar-flow-step[data-drop-side="after"]::after { bottom: -6px; }
+/* Sub-steps: above / below. Top-level steps: left = 앞, right = 뒤, top = 위에 병렬, bottom = 아래에 병렬. */
+#archive-review .ar-flow-step[data-drop-side="before"]::after, #archive-review .ar-flow-main[data-drop-side="above"]::after { top: -7px; }
+#archive-review .ar-flow-step[data-drop-side="after"]::after, #archive-review .ar-flow-main[data-drop-side="parallel"]::after { bottom: -7px; }
+#archive-review .ar-flow-main[data-drop-side="before"]::after { top: 0; bottom: 0; left: -8px; right: auto; width: 3px; height: auto; }
+#archive-review .ar-flow-main[data-drop-side="after"]::after { top: 0; bottom: 0; left: auto; right: -8px; width: 3px; height: auto; }
 #archive-review .ar-flow-step[data-drop-side="child"] { outline: 2px dashed var(--ar-accent); outline-offset: 2px; }
 #archive-review .ar-flow-step[data-drop-side="child"]::after {
   content: "하위 단계로 이동"; top: calc(100% + 4px); right: auto; height: auto; width: max-content;
@@ -1346,6 +1313,8 @@
   font-size: 11px; z-index: 2;
 }
 #archive-review .ar-step-group { display: flex; position: relative; align-items: start; gap: 4px; }
+#archive-review .ar-flow-rename { position: absolute; top: 3px; left: 0; z-index: 3; box-sizing: border-box; min-height: 30px; padding: 4px 8px; font: inherit; font-weight: 600;
+  border: 2px solid var(--ar-accent); border-radius: 6px; background: var(--ar-bg); color: var(--ar-text); }
 #archive-review [data-status="todo"] {
   --ar-status-surface: light-dark(#edf0f3, #303847);
   --ar-status-stroke: light-dark(#c8cfd8, #647185);
@@ -1374,14 +1343,14 @@
   touch-action: manipulation; user-select: none; cursor: grab;
 }
 #archive-review .ar-step-group .ar-flow-main {
-  min-height: 51px; color: var(--ar-status-text); padding: 6px 24px 6px 9px; font-weight: 650;
+  min-height: 52px; color: var(--ar-status-text); padding: 6px 24px 6px 9px; font-weight: 650;
 }
 #archive-review .ar-flow-lane[data-dragging] .ar-flow-main, #archive-review .ar-flow-tree li[data-dragging] .ar-flow-step { cursor: grabbing; }
 #archive-review .ar-flow-grip { position: absolute; top: 6px; right: 6px; pointer-events: none; font-size: 14px; font-weight: 400; }
 #archive-review .ar-step-group .ar-flow-step[aria-pressed="true"]:not([data-drop-side="child"]) { outline: 2px solid var(--ar-accent); outline-offset: 2px; }
 #archive-review .ar-flow-label { max-width: 190px; overflow-wrap: anywhere; }
 #archive-review .ar-flow-state { color: var(--ar-status-text); font-size: 11px; font-weight: 400; }
-#archive-review .ar-step-group .ar-flow-fold { min-width: 24px; min-height: 27px; padding: 2px 4px; color: var(--ar-subtle); }
+#archive-review .ar-step-group .ar-flow-fold { color: var(--ar-subtle); }
 #archive-review .ar-flow-tree { margin: 0 0 0 10px; padding: 7px 0 0; list-style: none; }
 #archive-review .ar-flow-tree li { position: relative; padding: 0 0 7px 11px; }
 #archive-review .ar-flow-tree li::before {
@@ -1560,10 +1529,11 @@ body { margin: 0; background: light-dark(#ffffff, #191919); }
 #archive-review .ar-note-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 #archive-review .ar-note-table th, #archive-review .ar-note-table td { padding: 6px 12px; border-bottom: 1px solid var(--ar-line); text-align: left; white-space: nowrap; }
 #archive-review .ar-note-table th { padding-block: 4px; color: var(--ar-subtle); font-weight: 500; font-size: 12px; }
-#archive-review .ar-note-table { table-layout: auto; }
-#archive-review .ar-note-table .ar-note-title-cell { width: 1%; max-width: 280px; padding-left: 4px; }
-#archive-review .ar-note-table .ar-note-title-cell .ar-note-row-open { display: block; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#archive-review .ar-note-table .ar-note-preview-cell { width: 100%; max-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ar-subtle); }
+#archive-review .ar-note-table { table-layout: fixed; }
+#archive-review .ar-note-table th, #archive-review .ar-note-table td { overflow: hidden; text-overflow: ellipsis; }
+#archive-review .ar-note-table .ar-note-title-cell { padding-left: 4px; }
+#archive-review .ar-note-table .ar-note-title-cell .ar-note-row-open { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#archive-review .ar-note-table .ar-note-preview-cell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ar-subtle); }
 #archive-review .ar-note-table td:nth-last-child(-n+2) { color: var(--ar-subtle); font-variant-numeric: tabular-nums; }
 #archive-review .ar-note-table tbody tr:last-child td { border-bottom: 0; }
 #archive-review .ar-note-table tbody tr:hover { background: var(--ar-hover); }
@@ -1612,12 +1582,21 @@ body { margin: 0; background: light-dark(#ffffff, #191919); }
 #archive-review :is(.ar-project-table, .ar-note-table) tbody tr.ar-row-selected td { background: var(--ar-selected); }
 #archive-review :is(.ar-project-table, .ar-note-table) tbody tr.ar-row-selected td:first-child { box-shadow: inset 3px 0 0 var(--ar-accent); }
 #archive-review .ar-items .ar-list-row { padding-left: 12px; padding-right: 6px; }
+#archive-review .ar-item-status-filters { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+#archive-review .ar-item-status-filters[hidden], #archive-review .ar-items [hidden] { display: none; }
+#archive-review .ar-items-board { padding-top: 8px; }
+#archive-review .ar-item-count { font-size: 12.5px; white-space: nowrap; }
+#archive-review .ar-items [data-bind="board-project-filter"] { width: 200px; }
 #archive-review .ar-list-row.ar-row-selected { background: var(--ar-selected); box-shadow: inset 3px 0 0 var(--ar-accent); }
 #archive-review .ar-task.ar-card-selected { box-shadow: 0 0 0 2px var(--ar-accent); }
 #archive-review .ar-project-table tbody tr:hover { background: var(--ar-hover); }
 #archive-review .ar-project-table tbody tr:last-child td { border-bottom: 0; }
 #archive-review .ar-project-open { justify-content: flex-start; min-height: 28px; padding: 2px 6px; margin-left: -6px; border: 0; font-weight: 600; text-align: left; }
 #archive-review .ar-project-open:hover { background: transparent; text-decoration: underline; }
+/* Long project / issue names end with … (the full name shows on hover). */
+#archive-review .ar-project-table .ar-project-open { display: inline-block; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+#archive-review .ar-project-name-cell { min-width: 0; }
+#archive-review .ar-items .ar-list-row > .ar-cell-project { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #archive-review .ar-progress { display: inline-flex; width: 120px; height: 9px; vertical-align: middle; border-radius: 5px; background: var(--ar-quiet); overflow: hidden; }
 #archive-review .ar-progress-fill { display: block; height: 100%; flex: none; }
 #archive-review .ar-progress-fill[data-part="done"] { background: light-dark(#3f9a63, #5fb882); }
@@ -1648,10 +1627,6 @@ body { margin: 0; background: light-dark(#ffffff, #191919); }
 #archive-review .ar-nav button[data-drop-side="before"]::after { top: -1px; }
 #archive-review .ar-nav button[data-drop-side="after"]::after { bottom: -1px; }
 /* global board page */
-#archive-review .ar-board-page { display: grid; gap: 12px; }
-#archive-review .ar-board-filter { gap: 8px; }
-#archive-review .ar-board-filter label { color: var(--ar-subtle); font-size: 13px; }
-#archive-review .ar-board-filter select { width: auto; min-width: 180px; }
 /* sortable item columns */
 #archive-review .ar-list-header .ar-item-sort {
   justify-content: flex-start; min-height: 26px; padding: 2px 6px; margin-left: -6px; border: 0;
@@ -1680,8 +1655,9 @@ body { margin: 0; background: light-dark(#ffffff, #191919); }
 #archive-review .ar-doc-filters { gap: 4px; }
 #archive-review .ar-doc-filters button { min-height: 28px; padding: 2px 10px; font-size: 12px; color: var(--ar-subtle); }
 #archive-review .ar-doc-filters button[aria-pressed="true"] { background: var(--ar-sidebar-current); color: var(--ar-text); font-weight: 600; }
-#archive-review .ar-note-table .ar-note-mark-cell { width: 1%; padding-right: 0; white-space: nowrap; }
-#archive-review .ar-note-mark { position: relative; width: 26px; min-height: 26px; padding: 0; border: 0; color: light-dark(#c9c7c2, #555); font-size: 14px; }
+#archive-review .ar-note-table .ar-note-mark-cell { padding-right: 0; white-space: nowrap; overflow: visible; }
+#archive-review .ar-note-mark { position: relative; width: 24px; min-height: 26px; padding: 0; border: 0; color: light-dark(#c9c7c2, #555); vertical-align: middle; }
+#archive-review .ar-note-mark[aria-pressed="true"] .ar-ico { fill: currentColor; }
 #archive-review .ar-note-mark[data-note-mark="favorite"][aria-pressed="true"] { color: light-dark(#d9a400, #ffd05a); }
 #archive-review .ar-note-mark[data-note-mark="important"][aria-pressed="true"] { color: var(--ar-red); }
 #archive-review .ar-note-mark .ar-ico { width: 15px; height: 15px; flex-basis: 15px; }
@@ -1691,6 +1667,54 @@ body { margin: 0; background: light-dark(#ffffff, #191919); }
 
 /* note title + icon actions */
 #archive-review .ar-note-title-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+#archive-review .ar-note-title-row.ar-lot-head { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+#archive-review .ar-lot-head > .ar-field, #archive-review .ar-lot-fields > .ar-field { min-width: 0; }
+#archive-review .ar-lot-head > .ar-lot-root { flex: 0 0 96px; }
+#archive-review .ar-lot-head > .ar-field:not(.ar-lot-root) { flex: 1.2 1 130px; }
+#archive-review .ar-lot-head > .ar-lot-fields { display: contents; }
+#archive-review .ar-lot-head .ar-lot-purpose { flex: 2.2 1 200px; }
+#archive-review .ar-lot-head .ar-lot-owner { flex: 1 1 100px; }
+#archive-review .ar-lot-head .ar-lot-wafers { flex: 0.9 1 90px; }
+#archive-review .ar-lot-head .ar-lot-url { flex: 1.6 1 160px; }
+#archive-review .ar-lot-head > .ar-doc-actions { flex: 0 0 auto; margin-left: auto; }
+#archive-review .ar-lot-root input, #archive-review .ar-lot-owner input[readonly] { background: var(--ar-hover); color: var(--ar-subtle); cursor: default; }
+#archive-review .ar-lot-owner-label { display: flex; align-items: center; gap: 10px; color: var(--ar-subtle); font-size: 12px; }
+#archive-review .ar-lot-manual { display: inline-flex; align-items: center; gap: 3px; cursor: pointer; white-space: nowrap; }
+#archive-review .ar-lot-manual input { width: 13px; height: 13px; min-height: 0; margin: 0; }
+#archive-review .ar-lot-fields .ar-field > label { color: var(--ar-subtle); font-size: 12px; }
+#archive-review .ar-lot-url-row { display: flex; gap: 6px; min-width: 0; }
+#archive-review .ar-lot-url-row input { flex: 1 1 auto; min-width: 0; }
+#archive-review .ar-lot-url-row a { display: inline-flex; align-items: center; white-space: nowrap; text-decoration: none; color: inherit; min-height: 34px; padding: 5px 10px; border: 1px solid var(--ar-line); border-radius: 6px; }
+#archive-review .ar-lot-url-row a:hover { background: var(--ar-hover); }
+#archive-review .ar-lot-tabs { display: flex; margin-top: 12px; border-bottom: 1px solid var(--ar-line); }
+#archive-review .ar-lot-tabs button { min-height: 36px; margin-bottom: -1px; padding: 6px 18px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; font-size: 14px; color: var(--ar-subtle); }
+#archive-review .ar-lot-tabs button:hover { background: var(--ar-hover); color: var(--ar-text); }
+#archive-review .ar-lot-tabs button[aria-pressed="true"] { color: var(--ar-text); font-weight: 700; border-bottom-color: var(--ar-accent); }
+#archive-review .ar-lot-wf-count { color: var(--ar-subtle); font-weight: 400; font-size: 12px; margin-left: 4px; }
+#archive-review .ar-lot-wf { margin-top: 8px; overflow: visible; }
+#archive-review .ar-lot-wf table { border-collapse: collapse; width: 100%; max-width: 900px; font-size: 13px; }
+#archive-review .ar-lot-wf th, #archive-review .ar-lot-wf td { border: 1px solid var(--ar-line); padding: 0; }
+#archive-review .ar-lot-wf th { padding: 4px 8px; color: var(--ar-subtle); font-weight: 500; font-size: 12px; text-align: left; background: var(--ar-hover); }
+#archive-review .ar-lot-wf td:first-child { width: 56px; padding: 0 8px; text-align: center; color: var(--ar-subtle); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#archive-review .ar-lot-wf td:last-child { width: 32%; }
+#archive-review .ar-lot-wf input { width: 100%; border: 0; border-radius: 0; background: transparent; padding: 3px 8px; min-height: 26px; box-shadow: none; }
+#archive-review .ar-lot-wf input:focus { outline: 2px solid var(--ar-accent); outline-offset: -2px; }
+#archive-review .ar-lot-wf tr.ar-lot-assigned td:first-child { color: var(--ar-accent); font-weight: 700; box-shadow: inset 3px 0 0 var(--ar-accent); }
+#archive-review .ar-lot-wf-hint { margin: 6px 0 0; font-size: 12px; color: var(--ar-subtle); }
+#archive-review .ar-lot-owner-search input { width: 160px; min-height: 30px; padding: 3px 8px; font-size: 12px; }
+#archive-review .ar-suggest { position: fixed; z-index: 1000; overflow-y: auto; padding: 4px; border: 1px solid var(--ar-line); border-radius: 8px; background: var(--ar-sheet); box-shadow: 0 8px 24px rgb(0 0 0 / .14); font-size: 13px; }
+#archive-review .ar-suggest-option { padding: 6px 8px; border-radius: 5px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#archive-review .ar-suggest-option:hover, #archive-review .ar-suggest-option.ar-suggest-active { background: var(--ar-hover); }
+#archive-review .ar-lot-wf:focus { outline: none; }
+#archive-review .ar-lot-wf th:first-child { text-align: center; }
+#archive-review .ar-lot-wf-tools { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+#archive-review .ar-lot-wf-tools button { min-height: 28px; padding: 2px 10px; font-size: 12px; color: var(--ar-subtle); }
+#archive-review .ar-lot-wf-tools button[aria-pressed="true"] { background: var(--ar-sidebar-current); color: var(--ar-text); font-weight: 600; }
+#archive-review .ar-lot-wf.ar-lot-selecting, #archive-review .ar-lot-wf.ar-lot-selecting input { user-select: none; cursor: cell; }
+#archive-review .ar-lot-wf td.ar-lot-sel { background: color-mix(in srgb, var(--ar-accent) 16%, transparent); }
+#archive-review .ar-lot-wf td:first-child { cursor: cell; user-select: none; }
+#archive-review .ar-note-table .ar-lot-wafer-cell { color: var(--ar-subtle); font-variant-numeric: tabular-nums; }
+#archive-review [data-bind="note-editor-home"][hidden] { display: none !important; }
 #archive-review .ar-doc-actions { display: flex; gap: 2px; padding-bottom: 2px; }
 #archive-review .ar-doc-actions button { position: relative; width: 30px; min-height: 30px; padding: 0; border-color: transparent; color: var(--ar-subtle); }
 #archive-review .ar-doc-actions .ar-ico { width: 17px; height: 17px; flex-basis: 17px; }
@@ -1729,14 +1753,14 @@ body { margin: 0; background: light-dark(#ffffff, #191919); }
   background: var(--ar-accent); border: 2px solid var(--ar-sheet); box-shadow: 0 1px 3px rgba(0,0,0,.3);
 }
 #archive-review .ar-img-handle[hidden] { display: none; }
-#archive-review .ar-list-row { grid-template-columns: minmax(0, 1.5fr) minmax(48px, .75fr) minmax(68px, .9fr) minmax(56px, .7fr) minmax(42px, .5fr) minmax(73px, .8fr); }
+#archive-review .ar-list-row { grid-template-columns: minmax(0, 1.5fr) minmax(48px, .75fr) minmax(48px, .6fr) minmax(68px, .9fr) minmax(56px, .7fr) minmax(42px, .5fr) minmax(73px, .8fr); }
 #archive-review .ar-item-tag-filter-2 { margin-left: 0; }
 #archive-review .ar-day .ar-day-entry.ar-span { background: light-dark(#e3eefb, #1f3044); color: light-dark(#1f4f82, #b9d6f5); }
 #archive-review .ar-day .ar-day-entry.ar-span-more { border-top-right-radius: 0; border-bottom-right-radius: 0; margin-right: -6px; }
 #archive-review .ar-day .ar-day-entry.ar-span-cont { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: -6px; padding-left: 6px; }
 @media (max-width: 525px) {
   #archive-review .ar-list-row { grid-template-columns: minmax(0, 1fr) 48px 37px 70px; }
-  #archive-review .ar-cell-owner { display: none; }
+  #archive-review .ar-cell-owner, #archive-review .ar-cell-created { display: none; }
 }
 /* calendar week / day views */
 #archive-review .ar-month-header { gap: 10px; }
@@ -1892,7 +1916,7 @@ body { margin: 0; background: light-dark(#ffffff, #191919); }
 #archive-review .ar-link-open[aria-disabled="true"] { color: light-dark(#b9b7b3, #5a5a5a); text-decoration: none; cursor: default; pointer-events: none; }
 #archive-review .ar-note-icons { display: flex; flex-wrap: wrap; gap: 4px; }
 #archive-review .ar-note-icons [data-icon-label] { width: 32px; flex: 0 0 32px; }
-#archive-review .ar-note-tab { max-width: 120px; }
+#archive-review .ar-note-tab { max-width: 150px; }
 #archive-review .ar-note-tab-open { font-size: 12.5px; }
 @media (min-width: 721px) {
   /* The sidebar stays put; only the page area scrolls. */
@@ -1931,7 +1955,7 @@ body { margin: 0; background: light-dark(#ffffff, #191919); }
   #archive-review [data-panel="calendar"] .ar-daily { align-self: stretch; max-height: none; }
   #archive-review [data-panel="items"]:not([hidden]) { flex: 1 1 auto; min-height: 300px; display: flex; flex-direction: column; }
   #archive-review [data-panel="items"] > * { flex: 0 0 auto; }
-  #archive-review [data-panel="items"] [data-bind="list"] { flex: 1 1 auto; min-height: 0; overflow: auto; scrollbar-gutter: stable; }
+  #archive-review [data-panel="items"] [data-bind="list"], #archive-review [data-panel="items"] [data-bind="items-board-home"] { flex: 1 1 auto; min-height: 0; overflow: auto; scrollbar-gutter: stable; }
 }
 </style>
 
@@ -1944,10 +1968,10 @@ const element = name => root.querySelector('[data-bind="' + name + '"]');
 const seoulDateFormat = new Intl.DateTimeFormat("sv-SE", {timeZone:"Asia/Seoul", year:"numeric", month:"2-digit", day:"2-digit"});
 const today = seoulDateFormat.format(new Date());
 const local = root.hasAttribute("data-local");
-const pages = {calendar:"달력", items:"일정 · 할 일", notes:"노트", lots:"LOT 이력", trash:"휴지통", projects:"프로젝트", issues:"이슈 노트", board:"전체 업무 보드", quick:"빠른 메모", links:"URL 저장소", web:"사내 웹", settings:"설정"};
+const pages = {calendar:"달력", items:"할 일 목록", notes:"노트", lots:"LOT 이력", trash:"휴지통", projects:"프로젝트", issues:"이슈 노트", quick:"빠른 메모", links:"URL 저장소", settings:"설정"};
 const documentPages = {
   notes: {collection:"notes", sort:"noteSort", title:"제목", blankTitle:"제목 없는 노트", add:"새 노트"},
-  lots: {collection:"lotNotes", sort:"lotSort", title:"LOT ID", blankTitle:"LOT ID 미입력", add:"새 LOT 기록"}
+  lots: {collection:"lotNotes", sort:"lotSort", title:"LOT_ID", blankTitle:"LOT_ID 미입력", add:"새 LOT 기록"}
 };
 const statuses = {todo:"시작 전", doing:"진행 중", issue:"이슈 있음", done:"완료"};
 const markers = {
@@ -2013,7 +2037,15 @@ function options(select, entries) {
   select.replaceChildren(...entries.map(([value, label]) => new Option(label, value)));
 }
 function announce(text) { element("notice").textContent = text; }
-function nextId(collection) { return collection.reduce((max, entry) => Math.max(max, entry.id), 0) + 1; }
+// Every record gets an id that never repeats, even between PCs, so shared projects can be merged later.
+function newId() {
+  if (globalThis.crypto?.randomUUID) return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  const hex = [...bytes].map(value => value.toString(16).padStart(2, "0")).join("");
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
+}
 function own(dictionary, key) { return Object.prototype.hasOwnProperty.call(dictionary, key); }
 function matches(records, id) { return records.find(record => String(record.id) === String(id)); }
 function priorityRank(item) { return ["0","1","2","3"].includes(item.priority) ? item.priority : ""; }
@@ -2021,7 +2053,7 @@ function priority(item) { return priorityRank(item) ? item.priority + "순위" :
 function tagsFor(item) { return Array.isArray(item.tags) ? item.tags : []; }
 function sortItems(items) {
   return [...items].sort((a,b) => a.date.localeCompare(b.date) ||
-    (a.time || "24:00").localeCompare(b.time || "24:00") || a.id - b.id);
+    (a.time || "24:00").localeCompare(b.time || "24:00"));
 }
 function activeItems() { return sortItems(data.items); }
 function byPriority(items) {
@@ -2466,20 +2498,39 @@ function itemsPreview() {
   ownerSelect.value = state.ownerFilter;
   const filterOwner = item => !state.ownerFilter ||
     (state.ownerFilter === "none" ? !(item.owner || "").trim() : (item.owner || "").trim() === state.ownerFilter.slice(6));
+  // 프로젝트 filter (보드 and 표)
+  const projectKeys = allProjectKeys();
+  if (data.items.some(item => item.kind === "task" && !item.project) && !projectKeys.includes(NO_PROJECT)) projectKeys.push(NO_PROJECT);
+  if (state.boardProject && !projectKeys.includes(state.boardProject)) state.boardProject = "";
+  // Long names are cut with … so the drop-down list stays as wide as the box (the full name shows on hover).
+  const projectSelect = element("board-project-filter");
+  options(projectSelect, [["", "모든 프로젝트"], ...projectKeys.map(entry => [entry, fitSelectText(projectSelect, projectLabel(entry))])]);
+  projectSelect.value = state.boardProject || "";
+  projectSelect.title = state.boardProject ? projectLabel(state.boardProject) : "모든 프로젝트";
+  const filterProject = item => !state.boardProject || projectKey(item.project) === state.boardProject;
+  // 보드 (default) or 표. Only 할 일 here; 일정 live in 달력.
+  state.itemView ??= "board";
+  const boardView = state.itemView === "board";
+  root.querySelectorAll("[data-item-view]").forEach(control => control.setAttribute("aria-pressed", String(control.dataset.itemView === state.itemView)));
+  root.querySelector(".ar-item-status-filters").hidden = boardView;
+  element("list").hidden = boardView;
+  element("items-board-home").hidden = !boardView;
+  if (boardView) {
+    itemsBoardFilter = item => filterTags(item) && filterOwner(item) && filterProject(item);
+    boardPreview();
+    return;
+  }
   const header = node("div", "ar-list-row ar-list-header");
   const {key:sortKey, dir:sortDir} = state.itemSort;
-  for (const [key, label, cls] of [["title","제목",""],["date","날짜",""],["project","프로젝트","ar-cell-project"],["owner","담당자","ar-cell-owner"],["priority","긴급도",""],["status","상태 · 종류",""]]) {
+  for (const [key, label, cls] of [["title","제목",""],["date","목표 날짜",""],["created","등록일","ar-cell-created"],["project","프로젝트","ar-cell-project"],["owner","담당자","ar-cell-owner"],["priority","긴급도",""],["status","상태",""]]) {
     const head = button("ar-item-sort" + (cls ? " " + cls : ""), label + (sortKey === key ? (sortDir === "asc" ? " ↑" : " ↓") : ""));
     head.dataset.itemSort = key;
     head.setAttribute("aria-label", label + " 정렬 (" + (sortKey === key ? (sortDir === "asc" ? "오름차순" : "내림차순") : "정렬 안 함") + ")");
     header.append(head);
   }
   const candidates = state.filter === "today" ? itemsBetween(today, today) : sortItems(data.items.map(itemSeriesPreview));
-  // 일정만 / 할 일만
-  const filterKind = item => !state.kindFilter || item.kind === state.kindFilter;
-  root.querySelectorAll("[data-kind-filter]").forEach(control =>
-    control.setAttribute("aria-pressed", String(control.dataset.kindFilter === (state.kindFilter || ""))));
-  const rows = sortItemRows(candidates.filter(item => filters[state.filter](item) && filterKind(item) && filterTags(item) && filterOwner(item))).map(item => {
+  const filterKind = item => item.kind === "task";
+  const rows = sortItemRows(candidates.filter(item => filters[state.filter](item) && filterKind(item) && filterTags(item) && filterOwner(item) && filterProject(item))).map(item => {
     const row = node("div", "ar-list-row");
     row.dataset.itemRow = item.id;
     row.dataset.itemDate = item.date;
@@ -2492,14 +2543,18 @@ function itemsPreview() {
     if (repeat) title.append(node("span", "ar-subtle", repeat));
     const span = daySpan(item);
     const dateText = shortDate(item.occurrence || item.date) + (span ? "~" + shortDate(dateKey(new Date(dateValue(item.occurrence || item.date).getTime() + span * 86400000))) : "");
-    row.append(title, node("span", "ar-subtle", dateText),
-      node("span", "ar-subtle ar-cell-project", item.project || "-"),
+    const createdAt = Date.parse(item.createdAt || "");
+    const created = node("span", "ar-subtle ar-cell-created", Number.isFinite(createdAt) ? shortDate(dateKey(new Date(createdAt))) : "-");
+    if (Number.isFinite(createdAt)) created.title = shortStamp(item.createdAt) + " 등록";
+    row.append(title, node("span", "ar-subtle", dateText), created,
+      Object.assign(node("span", "ar-subtle ar-cell-project", item.project || "-"), {title:item.project || ""}),
       node("span", "ar-subtle ar-cell-owner", item.owner || "-"),
       node("span", "ar-subtle ar-priority", priority(item)),
       item.kind === "event" ? node("span", "ar-subtle", item.category || "-") : statusSelect(item));
     return row;
   });
   element("list").replaceChildren(header, ...(rows.length ? rows : [node("p", "ar-empty", "해당하는 항목이 없습니다.")]));
+  element("board-count").textContent = "할 일 " + rows.length + "개";
   root.querySelectorAll("[data-filter]").forEach(control =>
     control.setAttribute("aria-pressed", String(control.dataset.filter === state.filter)));
 }
@@ -2511,6 +2566,7 @@ function sortItemRows(items) {
   const valueOf = {
     title: item => item.title || "",
     date: item => item.date + " " + (item.time || "99:99"),
+    created: item => item.createdAt || "",
     project: item => item.project || "",
     owner: item => (item.owner || "").trim(),
     priority: item => priorityRank(item),
@@ -2525,7 +2581,7 @@ function sortItemRows(items) {
 // Click a row to select it (Delete then asks to delete it); double-click or the title opens it.
 const selectedItem = {id:null, date:null};
 function selectItemRow(row) {
-  selectedItem.id = row ? Number(row.dataset.itemRow) : null;
+  selectedItem.id = row ? row.dataset.itemRow : null;
   selectedItem.date = row ? row.dataset.itemDate : null;
   for (const other of element("list").querySelectorAll("[data-item-row]")) other.classList.toggle("ar-row-selected", other === row);
 }
@@ -2584,28 +2640,104 @@ function projectOptions() {
   const names = data.projects.map(name => [name, name]);
   options(element("project-filter"), [["","모든 프로젝트"], ...names]);
   element("project-filter").value = state.project;
-  root.querySelector("#ar-project-options").replaceChildren(...names.map(([value, label]) => new Option(label, value)));
 }
+// Suggestion list under a text box ([data-suggest]): all choices when empty, matching ones while typing.
+// Click or ↑ ↓ Enter to pick; typing something new is still allowed.
+const suggestSources = {projects: () => data.projects.filter(Boolean)};
+const suggestBox = node("div", "ar-suggest");
+suggestBox.setAttribute("role", "listbox");
+suggestBox.hidden = true;
+let suggestInput = null, suggestActive = -1;
+function hideSuggest() {
+  suggestBox.hidden = true;
+  suggestInput?.setAttribute("aria-expanded", "false");
+  suggestInput = null;
+  suggestActive = -1;
+}
+function showSuggest(input) {
+  const term = normalized(input.value.trim());
+  const values = (suggestSources[input.dataset.suggest]?.() || []).filter(value => !term || normalized(value).includes(term));
+  if (!values.length || (values.length === 1 && values[0] === input.value)) { hideSuggest(); return; }
+  suggestInput = input;
+  suggestActive = -1;
+  suggestBox.replaceChildren(...values.map(value => {
+    const option = node("div", "ar-suggest-option", value);
+    option.setAttribute("role", "option");
+    option.title = value;
+    return option;
+  }));
+  // Inside the open dialog (top layer) when there is one; fixed under the box.
+  (input.closest("dialog") || root).append(suggestBox);
+  const box = input.getBoundingClientRect();
+  const below = window.innerHeight - box.bottom - 8;
+  suggestBox.style.left = box.left + "px";
+  suggestBox.style.width = box.width + "px";
+  if (below >= 140 || below >= box.top) { suggestBox.style.top = box.bottom + 2 + "px"; suggestBox.style.bottom = ""; suggestBox.style.maxHeight = Math.min(240, below) + "px"; }
+  else { suggestBox.style.top = ""; suggestBox.style.bottom = window.innerHeight - box.top + 2 + "px"; suggestBox.style.maxHeight = Math.min(240, box.top - 8) + "px"; }
+  suggestBox.hidden = false;
+  input.setAttribute("aria-expanded", "true");
+}
+function pickSuggest(index) {
+  const input = suggestInput;
+  const option = suggestBox.children[index];
+  if (!input || !option) return;
+  input.value = option.textContent;
+  hideSuggest();
+  input.dispatchEvent(new Event("input", {bubbles:true}));
+  input.dispatchEvent(new Event("change", {bubbles:true}));
+}
+document.addEventListener("focusin", event => { if (event.target.matches?.("[data-suggest]")) showSuggest(event.target); });
+document.addEventListener("input", event => { if (event.target.matches?.("[data-suggest]") && event.isTrusted) showSuggest(event.target); });
+document.addEventListener("focusout", event => { if (event.target === suggestInput) hideSuggest(); });
+document.addEventListener("mousedown", event => {
+  const option = event.target.closest?.(".ar-suggest-option");
+  if (option) { event.preventDefault(); pickSuggest([...suggestBox.children].indexOf(option)); return; }
+  // Clicking a box that already has focus opens the list again.
+  if (event.target.matches?.("[data-suggest]") && document.activeElement === event.target && suggestBox.hidden) showSuggest(event.target);
+});
+document.addEventListener("keydown", event => {
+  if (!suggestInput || event.target !== suggestInput || suggestBox.hidden || event.isComposing) return;
+  const count = suggestBox.children.length;
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    suggestActive = (suggestActive + (event.key === "ArrowDown" ? 1 : -1) + count + 1) % (count + 1);
+    if (suggestActive === count) suggestActive = -1;
+    [...suggestBox.children].forEach((option, index) => option.classList.toggle("ar-suggest-active", index === suggestActive));
+    suggestBox.children[suggestActive]?.scrollIntoView({block:"nearest"});
+  } else if (event.key === "Enter" && suggestActive >= 0) {
+    event.preventDefault();
+    pickSuggest(suggestActive);
+  } else if (event.key === "Escape") {
+    event.preventDefault();
+    event.stopPropagation();
+    hideSuggest();
+  }
+}, true);
+window.addEventListener("resize", hideSuggest);
 const board = element("board");
 const projectBoardHome = root.querySelector('[data-project-panel="board"]');
 let boardDrag = null;
+// Cuts text with … to fit inside a select box (its width minus the arrow), measured in the box font.
+const fitCanvas = document.createElement("canvas").getContext("2d");
+function fitSelectText(select, text) {
+  const style = getComputedStyle(select);
+  const room = (parseFloat(style.width) || 200) - 44;
+  fitCanvas.font = style.fontWeight + " " + style.fontSize + " " + style.fontFamily;
+  if (fitCanvas.measureText(text).width <= room) return text;
+  let cut = text;
+  while (cut.length > 1 && fitCanvas.measureText(cut + "…").width > room) cut = cut.slice(0, -1);
+  return cut.trimEnd() + "…";
+}
+// 할 일 목록 (보드): its 프로젝트 / 담당자 / 업무 태그 filters.
+let itemsBoardFilter = () => true;
 function boardPreview() {
   projectOptions();
-  // The same board is shown inside a project and on the 전체 업무 보드 page.
-  const global = state.page === "board";
-  (global ? element("board-home") : projectBoardHome).append(board);
-  let key = state.project;
-  if (global) {
-    const keys = allProjectKeys();
-    if (data.items.some(item => item.kind === "task" && !item.project) && !keys.includes(NO_PROJECT)) keys.push(NO_PROJECT);
-    if (state.boardProject && !keys.includes(state.boardProject)) state.boardProject = "";
-    const filter = element("board-project-filter");
-    options(filter, [["", "모든 프로젝트"], ...keys.map(entry => [entry, projectLabel(entry)])]);
-    filter.value = state.boardProject || "";
-    key = state.boardProject || "";
-  }
-  const work = activeItems().filter(item => item.kind === "task" && (!key || projectKey(item.project) === key));
-  if (global) element("board-count").textContent = "할 일 " + work.length + "개";
+  // The same board is shown inside a project (that project's 할 일) and on 할 일 목록 (all, with its filters).
+  const inItems = state.page === "items";
+  (inItems ? element("items-board-home") : projectBoardHome).append(board);
+  const key = inItems ? "" : state.project;
+  const work = activeItems().filter(item => item.kind === "task" && (!key || projectKey(item.project) === key) && (!inItems || itemsBoardFilter(item)));
+  if (inItems) element("board-count").textContent = "할 일 " + work.length + "개";
   board.replaceChildren(...Object.entries(statuses).map(([status, label]) => {
     const lane = node("section", "ar-lane");
     lane.dataset.lane = status;
@@ -2638,7 +2770,7 @@ let selectedBoardItem = null;
 board.addEventListener("click", event => {
   const card = event.target.closest("[data-board-item]");
   if (event.target.closest("button")) return;
-  selectedBoardItem = card ? Number(card.dataset.boardItem) : null;
+  selectedBoardItem = card ? card.dataset.boardItem : null;
   for (const other of board.querySelectorAll("[data-board-item]")) other.classList.toggle("ar-card-selected", other === card);
 });
 board.addEventListener("dblclick", event => {
@@ -2790,7 +2922,7 @@ function linksPreview() {
       const input = node("input");
       input.value = entry.cells[column.id] || "";
       input.dataset.linkCell = column.id;
-      input.setAttribute("aria-label", "행 " + entry.id + " " + column.label);
+      input.setAttribute("aria-label", "행 " + (index + 1) + " " + column.label);
       input.autocomplete = "off";
       if (column.id === "url") {
         input.inputMode = "url";
@@ -2798,7 +2930,7 @@ function linksPreview() {
         const action = node("a", "ar-link-open", "열기");
         action.target = "_blank";
         action.rel = "noopener noreferrer";
-        action.setAttribute("aria-label", "행 " + entry.id + " URL 열기");
+        action.setAttribute("aria-label", "행 " + (index + 1) + " URL 열기");
         updateLink(action, input.value);
         wrap.append(input, action);
         cell.append(wrap);
@@ -2806,7 +2938,7 @@ function linksPreview() {
         const name = node("div", "ar-link-name");
         const star = button("ar-link-star", "★");
         star.dataset.favoriteLink = entry.id;
-        star.setAttribute("aria-label", "행 " + entry.id + " 즐겨찾기");
+        star.setAttribute("aria-label", "행 " + (index + 1) + " 즐겨찾기");
         star.setAttribute("aria-pressed", String(Boolean(entry.favorite)));
         name.append(star, input);
         cell.append(name);
@@ -2818,7 +2950,7 @@ function linksPreview() {
     actions.className = "ar-link-actions";
     const remove = button("", "삭제");
     remove.dataset.deleteLink = entry.id;
-    remove.setAttribute("aria-label", "행 " + entry.id + " 삭제");
+    remove.setAttribute("aria-label", "행 " + (index + 1) + " 삭제");
     const rowControls = node("div", "ar-toolbar");
     rowControls.append(linkArrow(entry.id, -1, index === 0), linkArrow(entry.id, 1, index === entries.length - 1), remove);
     actions.append(rowControls);
@@ -2842,8 +2974,7 @@ element("link-form").addEventListener("submit", event => {
   const fields = event.currentTarget.elements;
   const cells = {name:fields.name.value.trim(), url:fields.url.value.trim(), memo:fields.memo.value.trim()};
   if (!cells.name && !cells.url) { fields.name.focus(); return; }
-  const id = Math.max(data.nextLinkId || 1, nextId(data.links));
-  data.nextLinkId = id + 1;
+  const id = newId();
   data.links.unshift({id, cells});
   data.linksFavoritesOnly = false;
   element("link-dialog").close();
@@ -2855,7 +2986,6 @@ element("link-form").addEventListener("submit", event => {
 function deleteLink(id) {
   const index = data.links.findIndex(entry => String(entry.id) === id);
   if (index < 0) return;
-  data.nextLinkId = Math.max(data.nextLinkId || 1, nextId(data.links));
   const [entry] = data.links.splice(index, 1);
   const label = entry.cells.name || entry.cells.url;
   linkRemoval(label ? "‘" + label + "’ 행을 삭제했습니다." : "URL 행을 삭제했습니다.", () => {
@@ -2996,15 +3126,15 @@ function noteSort() {
 }
 function sortedNotes() {
   const {field, order} = noteSort();
-  const value = note => field === "title" ? note.title.trim() : Date.parse(note[field]);
+  const value = note => field === "title" ? note.title.trim() : Date.parse(field === "updatedAt" ? editedTime(note) : note[field]);
   const present = field === "title" ? Boolean : Number.isFinite;
   const compare = field === "title" ? titleCollator.compare : (a, b) => a - b;
   return notesFor().filter(note => visibleDocument(note)).sort((a, b) => {
     // Pinned documents always stay on top (in the chosen order among themselves).
     if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
     const left = value(a), right = value(b);
-    if (!present(left) || !present(right)) return Number(present(right)) - Number(present(left)) || b.id - a.id;
-    return (order === "asc" ? 1 : -1) * compare(left, right) || b.id - a.id;
+    if (!present(left) || !present(right)) return Number(present(right)) - Number(present(left)) || byUpdatedDesc(a.createdAt, b.createdAt);
+    return (order === "asc" ? 1 : -1) * compare(left, right) || byUpdatedDesc(a.createdAt, b.createdAt);
   });
 }
 function showNoteTime(field, date) {
@@ -3020,16 +3150,17 @@ function showNoteTime(field, date) {
 }
 function updateNoteTime(note) {
   showNoteTime("note-created", note.createdAt);
-  showNoteTime("note-modified", note.updatedAt);
+  showNoteTime("note-modified", editedTime(note));
 }
 // Typing only updates memory and the current tab; the list is redrawn when it is shown again,
 // and the file is written about 1 second after typing stops.
 function recordNoteChange(note, titleChange = false) {
-  note.updatedAt = new Date().toISOString();
+  markEdited(note);
   const isDocument = data.notes.includes(note) || (data.lotNotes || []).includes(note);
+  touchedRecords.add(note);
   if (!isDocument) {
     note.memo = editor.innerText;
-    scheduleSave();
+    queueSave();
     return;
   }
   if (note === activeNote()) updateNoteTime(note);
@@ -3038,7 +3169,7 @@ function recordNoteChange(note, titleChange = false) {
     tab?.querySelector(".ar-note-tab-name") && (tab.querySelector(".ar-note-tab-name").textContent = noteName(note));
     if (tab) tab.closest(".ar-note-tab").title = noteName(note);
   }
-  scheduleSave();
+  queueSave();
 }
 function noteName(note) { return note.title.trim() || documentPage().blankTitle; }
 function noteFlags(note) {
@@ -3055,9 +3186,9 @@ function openTabs(page = state.page) {
 function openNote(id) {
   flushPendingSave();
   const tabs = openTabs();
-  const number = Number(id);
-  if (!tabs.includes(number)) tabs.push(number);
-  state.selectedNotes[state.page] = number;
+  const key = String(id);
+  if (!tabs.includes(key)) tabs.push(key);
+  state.selectedNotes[state.page] = key;
   clearHighlight();
   notePreview();
   refreshRecent();
@@ -3071,10 +3202,10 @@ function showNoteList() {
 }
 function closeNoteTab(id) {
   const tabs = openTabs();
-  const index = tabs.indexOf(Number(id));
+  const index = tabs.indexOf(String(id));
   if (index < 0) return;
   tabs.splice(index, 1);
-  if (state.selectedNotes[state.page] === Number(id)) state.selectedNotes[state.page] = tabs[index] ?? tabs[index - 1] ?? null;
+  if (state.selectedNotes[state.page] === String(id)) state.selectedNotes[state.page] = tabs[index] ?? tabs[index - 1] ?? null;
   notePreview();
 }
 function renderNoteTabs() {
@@ -3093,8 +3224,6 @@ function renderNoteTabs() {
     open.dataset.noteTab = id;
     open.setAttribute("role", "tab");
     open.setAttribute("aria-selected", String(id === active));
-    const flags = noteFlags(note);
-    if (flags) open.append(flags);
     open.append(node("span", "ar-note-tab-name", noteName(note)));
     const close = button("ar-note-tab-close", "×");
     close.dataset.noteClose = id;
@@ -3125,9 +3254,22 @@ function renderNoteTable() {
   const markHead = node("th", "ar-note-mark-cell");
   markHead.append(node("span", "ar-sr", "즐겨찾기 · 중요"));
   head.append(markHead);
-  for (const [key, label] of [["title", documentPage().title], ["preview", "내용"], ["createdAt", "최초 작성"], ["updatedAt", "마지막 수정"]]) {
-    if (key === "preview") {
-      head.append(node("th", "ar-note-preview-cell", label));
+  const lots = state.page === "lots";
+  const columns = lots ?
+    [["title", "LOT_ID"], ["purpose", "목적"], ["owner", "담당자"], ["wafers", "할당 WF"], ["createdAt", "최초 작성"], ["updatedAt", "마지막 수정"]] :
+    [["title", documentPage().title], ["preview", "내용"], ["createdAt", "최초 작성"], ["updatedAt", "마지막 수정"]];
+  const plainColumns = {preview:"ar-note-preview-cell", purpose:"ar-note-preview-cell", owner:"ar-lot-owner-cell", wafers:"ar-lot-wafer-cell"};
+  const widths = {marks:"84px", title:lots ? "170px" : "300px", preview:"auto", purpose:"auto", owner:"120px", wafers:"110px", createdAt:"176px", updatedAt:"176px"};
+  const colgroup = document.createElement("colgroup");
+  for (const key of ["marks", ...columns.map(([key]) => key)]) {
+    const col = document.createElement("col");
+    if (widths[key] !== "auto") col.style.width = widths[key];
+    colgroup.append(col);
+  }
+  table.prepend(colgroup);
+  for (const [key, label] of columns) {
+    if (own(plainColumns, key)) {
+      head.append(node("th", plainColumns[key], label));
       continue;
     }
     const cell = node("th", key === "title" ? "ar-note-title-cell" : "");
@@ -3147,7 +3289,7 @@ function renderNoteTable() {
     marks.className = "ar-note-mark-cell";
     for (const [flag, glyph, on, off] of [["pinned", "", "상단 고정 해제", "상단 고정"], ["favorite", "★", "즐겨찾기 해제", "즐겨찾기"], ["important", "⚑", "중요 표시 해제", "중요 표시"]]) {
       const toggle = button("ar-note-mark", glyph);
-      if (flag === "pinned") toggle.innerHTML = '<svg class="ar-ico" aria-hidden="true"><use href="#ar-i-pin"></use></svg>';
+      toggle.innerHTML = '<svg class="ar-ico" aria-hidden="true"><use href="#ar-i-' + {pinned:"pin", favorite:"star", important:"flag"}[flag] + '"></use></svg>';
       toggle.dataset.noteMark = flag;
       toggle.dataset.markNote = note.id;
       toggle.setAttribute("aria-pressed", String(Boolean(note[flag])));
@@ -3162,11 +3304,20 @@ function renderNoteTable() {
     open.title = noteName(note);
     open.append(node("span", "", noteName(note)));
     name.append(open);
-    const preview = row.insertCell();
-    preview.className = "ar-note-preview-cell";
-    preview.textContent = noteFirstLine(note);
+    if (lots) {
+      for (const key of ["purpose", "owner", "wafers"]) {
+        const cell = row.insertCell();
+        cell.className = plainColumns[key];
+        cell.textContent = String(note[key] || "");
+        cell.title = cell.textContent;
+      }
+    } else {
+      const preview = row.insertCell();
+      preview.className = "ar-note-preview-cell";
+      preview.textContent = noteFirstLine(note);
+    }
     row.insertCell().textContent = when(note.createdAt);
-    row.insertCell().textContent = when(note.updatedAt);
+    row.insertCell().textContent = when(editedTime(note));
   }
   wrap.replaceChildren(table);
   showSelectedRows(wrap, selectedNoteRows[state.page]);
@@ -3178,9 +3329,7 @@ function noteIndex() {
   const filter = docFilters[state.page];
   root.querySelectorAll("[data-doc-filter]").forEach(control =>
     control.setAttribute("aria-pressed", String(control.dataset.docFilter === filter)));
-  const total = notesFor().filter(note => !note.deletedAt).length;
-  const shown = sortedNotes().length;
-  element("note-count").textContent = filter === "all" ? "문서 " + total + "개" : total + "개 중 " + shown + "개 표시";
+  renderLotOwnerFilter();
 }
 function notePreview() {
   const page = documentPage();
@@ -3200,7 +3349,7 @@ function notePreview() {
   element("note-empty").hidden = Boolean(note) || listed;
   element("note-empty").textContent = state.page === "lots" ? "새 LOT 기록을 추가하세요." : "새 노트를 추가하세요.";
   if (!note) {
-    if (docFilters[state.page] !== "all") element("note-empty").textContent = "표시에 해당하는 문서가 없습니다.";
+    if (docFilters[state.page] !== "all" || (state.page === "lots" && lotOwnerFilter.trim())) element("note-empty").textContent = "표시에 해당하는 문서가 없습니다.";
     return;
   }
   for (const control of root.querySelectorAll("[data-doc-action]")) {
@@ -3215,11 +3364,12 @@ function notePreview() {
   element("note-title").value = note.title;
   updateNoteTime(note);
   loadEditor(note);
+  showLotFields(note);
 }
 function addNote() {
   const stamp = new Date().toISOString();
   const notes = notesFor();
-  const note = {id:nextId(notes), title:"", html:"", createdAt:stamp, updatedAt:stamp};
+  const note = {id:newId(), title:"", html:"", createdAt:stamp, updatedAt:stamp, editedAt:stamp};
   docFilters[state.page] = "all";
   notes.unshift(note);
   openNote(note.id);
@@ -3230,7 +3380,358 @@ element("note-title").addEventListener("input", event => {
   const note = activeNote();
   if (note.title === event.target.value) return;
   note.title = event.target.value;
+  if (state.page === "lots") element("lot-root").value = lotRootId(note);
   recordNoteChange(note, true);
+});
+
+// ---------- LOT 이력: ROOT_LOT_ID · 목적 · 담당자 · 할당 WF · 결과 URL, and the WF 배정 tab (#1~#25) ----------
+const LOT_WAFERS = 25;
+const LOT_FIELDS = ["purpose", "owner", "wafers", "resultUrl"];
+let lotTab = "note";
+let lotOwnerFilter = "";
+function lotRootId(note) { return String(note.title || "").trim().slice(0, 5); }
+// Every word typed must appear in 담당자 (upper/lower case alike).
+function lotOwnerMatches(note) {
+  const words = normalized(lotOwnerFilter).split(/[\s,/]+/).filter(Boolean);
+  const owner = normalized(note.owner);
+  return words.every(word => owner.includes(word));
+}
+// "1, 3, 6" or "1-3, 7" → Set {1, 2, 3, 7}
+function lotWaferSet(text) {
+  const picked = new Set();
+  for (const part of String(text || "").split(/[,\s]+/)) {
+    const range = part.match(/^#?(\d+)\s*[-~]\s*#?(\d+)$/);
+    if (range) {
+      const from = Math.min(+range[1], +range[2]), to = Math.max(+range[1], +range[2]);
+      for (let wafer = from; wafer <= Math.min(to, LOT_WAFERS); wafer += 1) picked.add(wafer);
+    } else if (/^#?\d+$/.test(part)) picked.add(Number(part.replace("#", "")));
+  }
+  return picked;
+}
+function lotWfUsed(note) {
+  const table = note.wf && typeof note.wf === "object" ? note.wf : {};
+  return Object.values(table).filter(row => row && (String(row.purpose || "").trim() || String(row.assign || "").trim())).length;
+}
+function lotUrl(note) {
+  const value = String(note.resultUrl || "").trim();
+  return /^https?:\/\//i.test(value) ? value : "";
+}
+function showLotUrl(note) {
+  const open = element("lot-url-open");
+  const url = lotUrl(note);
+  open.hidden = !url;
+  if (url) open.href = url; else open.removeAttribute("href");
+}
+let lotWfPurposeOnly = false;
+// Range of cells chosen by dragging (rows = visible row indexes, cols 0 = WF, 1 = 목적, 2 = 배정).
+let lotRange = null;
+let lotDrag = null;
+function lotWfTable(note) { return note.wf && typeof note.wf === "object" && !Array.isArray(note.wf) ? note.wf : {}; }
+function renderLotWf(note) {
+  const table = lotWfTable(note);
+  const assigned = lotWaferSet(note.wafers);
+  const wrap = element("lot-wf");
+  lotRange = null;
+  const tools = node("div", "ar-lot-wf-tools");
+  const only = button("", "목적 적힌 WF만");
+  only.dataset.lotWfAction = "purpose-only";
+  only.setAttribute("aria-pressed", String(lotWfPurposeOnly));
+  const copy = button("", "표 복사");
+  copy.dataset.lotWfAction = "copy";
+  copy.title = "지금 보이는 표를 Excel에 붙여넣을 수 있게 복사";
+  tools.append(only, copy, node("span", "ar-subtle ar-lot-wf-status", ""));
+  const sheet = node("table");
+  const head = sheet.createTHead().insertRow();
+  for (const label of ["WF", "목적", "배정"]) head.append(node("th", "", label));
+  const body = sheet.createTBody();
+  for (let wafer = 1; wafer <= LOT_WAFERS; wafer += 1) {
+    if (lotWfPurposeOnly && !String(table[wafer]?.purpose || "").trim()) continue;
+    const row = body.insertRow();
+    row.dataset.wafer = wafer;
+    row.classList.toggle("ar-lot-assigned", assigned.has(wafer));
+    row.insertCell().textContent = "#" + wafer;
+    for (const key of ["purpose", "assign"]) {
+      const input = document.createElement("input");
+      input.dataset.lotWf = wafer;
+      input.dataset.lotWfKey = key;
+      input.autocomplete = "off";
+      input.value = table[wafer]?.[key] || "";
+      input.setAttribute("aria-label", "#" + wafer + " " + (key === "purpose" ? "목적" : "배정"));
+      row.insertCell().append(input);
+    }
+  }
+  const parts = [tools, sheet];
+  if (!body.rows.length) parts.push(node("p", "ar-lot-wf-hint", "목적이 적힌 WF가 없습니다."));
+  parts.push(node("p", "ar-lot-wf-hint", "여러 칸을 드래그해 고른 뒤 Ctrl+C → Excel에 붙여넣기. Excel에서 복사한 칸은 여기 칸에 Ctrl+V 하면 아래로 채워집니다. '할당 WF' 번호는 왼쪽에 색으로 표시됩니다."));
+  wrap.replaceChildren(...parts);
+}
+function lotCellPos(cell) { return {row:cell.parentElement.sectionRowIndex, col:cell.cellIndex}; }
+function lotRangeBox() {
+  if (!lotRange) return null;
+  return {top:Math.min(lotRange.a.row, lotRange.b.row), bottom:Math.max(lotRange.a.row, lotRange.b.row),
+    left:Math.min(lotRange.a.col, lotRange.b.col), right:Math.max(lotRange.a.col, lotRange.b.col)};
+}
+function paintLotRange() {
+  const box = lotRangeBox();
+  const body = element("lot-wf").querySelector("tbody");
+  if (!body) return;
+  for (const row of body.rows) for (const cell of row.cells) {
+    const inside = Boolean(box) && row.sectionRowIndex >= box.top && row.sectionRowIndex <= box.bottom && cell.cellIndex >= box.left && cell.cellIndex <= box.right;
+    cell.classList.toggle("ar-lot-sel", inside);
+  }
+}
+function lotCellText(cell) { return cell.querySelector("input")?.value ?? cell.textContent; }
+const lotHtmlText = text => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+// rows: arrays of cell text → {text, html} that Excel pastes as cells.
+function lotSheetContents(rows) {
+  return {
+    text:rows.map(cells => cells.map(text => String(text).replace(/[\t\r\n]+/g, " ")).join("\t")).join("\r\n"),
+    html:'<table border="1">' + rows.map(cells => "<tr>" + cells.map(text => "<td>" + lotHtmlText(text) + "</td>").join("") + "</tr>").join("") + "</table>"
+  };
+}
+function copyLotCells(withHeader) {
+  const sheet = element("lot-wf").querySelector("table");
+  if (!sheet) return;
+  const box = withHeader ? null : lotRangeBox();
+  const rows = [];
+  // The top-left cell carries the LOT_ID, so a pasted table still says which LOT it is.
+  if (withHeader) rows.push([String(activeNote()?.title || "").trim() || "WF", "목적", "배정"]);
+  for (const row of sheet.tBodies[0].rows) {
+    if (box && (row.sectionRowIndex < box.top || row.sectionRowIndex > box.bottom)) continue;
+    rows.push([...row.cells].filter(cell => !box || (cell.cellIndex >= box.left && cell.cellIndex <= box.right)).map(lotCellText));
+  }
+  const copied = copyWithEvent(lotSheetContents(rows), sheet);
+  const status = element("lot-wf").querySelector(".ar-lot-wf-status");
+  if (status) status.textContent = copied ? (withHeader ? "표 전체를" : rows.length + "줄을") + " 복사했습니다. Excel에 붙여넣으세요." : "복사하지 못했습니다.";
+  if (!withHeader) element("lot-wf").focus({preventScroll:true});
+}
+// Writes values into note.wf (empty rows are dropped) and saves.
+function lotAutoOwner(note) {
+  const table = lotWfTable(note);
+  const seen = new Map();
+  for (let wafer = 1; wafer <= LOT_WAFERS; wafer += 1)
+    for (const part of String(table[wafer]?.assign || "").split(/[,/]+/)) {
+      const value = part.trim().replace(/\s+/g, " ");
+      if (value && !seen.has(normalized(value))) seen.set(normalized(value), value);
+    }
+  return [...seen.values()].join(", ");
+}
+// 수동 when chosen; records from before (no choice yet) count as 수동 only if their 담당자 differs from the automatic one.
+function lotOwnerManual(note) {
+  if (typeof note.ownerManual === "boolean") return note.ownerManual;
+  return Boolean(String(note.owner || "").trim()) && note.owner !== lotAutoOwner(note);
+}
+function showLotOwner(note) {
+  const manual = lotOwnerManual(note);
+  const input = element("lot-fields").querySelector('[data-lot-field="owner"]');
+  element("lot-owner-manual").checked = manual;
+  input.readOnly = !manual;
+  input.placeholder = manual ? "" : "배정 값으로 자동 입력";
+  input.value = String(note.owner || "");
+}
+function setLotWf(note, changes) {
+  note.ownerManual = lotOwnerManual(note);
+  const table = {...lotWfTable(note)};
+  for (const [wafer, key, value] of changes) {
+    const row = {...(table[wafer] || {}), [key]: value};
+    if (!String(row.purpose || "").trim() && !String(row.assign || "").trim()) delete table[wafer];
+    else table[wafer] = row;
+  }
+  note.wf = table;
+  if (!note.ownerManual) {
+    note.owner = lotAutoOwner(note);
+    showLotOwner(note);
+  }
+  element("lot-wf-count").textContent = lotWfUsed(note) + "/" + LOT_WAFERS;
+  recordNoteChange(note);
+}
+element("lot-owner-manual").addEventListener("change", event => {
+  const note = activeNote();
+  if (!note || state.page !== "lots") return;
+  note.ownerManual = event.target.checked;
+  if (!note.ownerManual) note.owner = lotAutoOwner(note);
+  showLotOwner(note);
+  recordNoteChange(note);
+  if (note.ownerManual) element("lot-fields").querySelector('[data-lot-field="owner"]').focus();
+});
+function showLotTab() {
+  const lots = state.page === "lots" && Boolean(activeNote());
+  const wf = lots && lotTab === "wf";
+  element("lot-wf").hidden = !wf;
+  element("note-editor-home").hidden = wf;
+  root.querySelectorAll("[data-lot-tab]").forEach(control => control.setAttribute("aria-pressed", String(control.dataset.lotTab === lotTab)));
+}
+function showLotFields(note) {
+  const lots = state.page === "lots";
+  element("note-title-row").classList.toggle("ar-lot-head", lots);
+  element("lot-root-field").hidden = !lots;
+  element("lot-fields").hidden = !lots;
+  element("lot-tabs").hidden = !lots;
+  if (!lots) {
+    element("lot-wf").hidden = true;
+    element("note-editor-home").hidden = false;
+    return;
+  }
+  element("lot-root").value = lotRootId(note);
+  for (const input of root.querySelectorAll("[data-lot-field]")) input.value = String(note[input.dataset.lotField] || "");
+  // Automatic 담당자 that is out of step (e.g. older records) is brought up to date.
+  if (!lotOwnerManual(note) && (note.owner || "") !== lotAutoOwner(note)) {
+    note.owner = lotAutoOwner(note);
+    scheduleSave();
+  }
+  showLotOwner(note);
+  element("lot-wf-count").textContent = lotWfUsed(note) + "/" + LOT_WAFERS;
+  showLotUrl(note);
+  renderLotWf(note);
+  showLotTab();
+}
+function renderLotOwnerFilter() {
+  const lots = state.page === "lots";
+  element("lot-owner-wrap").hidden = !lots;
+  const box = element("lot-owner-filter");
+  if (lots && box.value !== lotOwnerFilter) box.value = lotOwnerFilter;
+}
+element("lot-owner-filter").addEventListener("input", event => {
+  lotOwnerFilter = event.target.value;
+  notePreview();
+});
+element("lot-fields").addEventListener("input", event => {
+  const input = event.target.closest("[data-lot-field]");
+  const note = activeNote();
+  if (!input || !note || state.page !== "lots") return;
+  const key = input.dataset.lotField;
+  if ((note[key] || "") === input.value) return;
+  note[key] = input.value;
+  if (key === "resultUrl") showLotUrl(note);
+  if (key === "wafers") {
+    const assigned = lotWaferSet(note.wafers);
+    element("lot-wf").querySelectorAll("tbody tr").forEach(row => row.classList.toggle("ar-lot-assigned", assigned.has(Number(row.dataset.wafer))));
+  }
+  recordNoteChange(note);
+});
+element("lot-wf").addEventListener("input", event => {
+  const input = event.target.closest("[data-lot-wf]");
+  const note = activeNote();
+  if (!input || !note || state.page !== "lots") return;
+  setLotWf(note, [[input.dataset.lotWf, input.dataset.lotWfKey, input.value]]);
+});
+element("lot-wf").tabIndex = -1;
+element("lot-wf").addEventListener("click", event => {
+  const control = event.target.closest("[data-lot-wf-action]");
+  const note = activeNote();
+  if (!control || !note) return;
+  if (control.dataset.lotWfAction === "copy") copyLotCells(true);
+  else {
+    lotWfPurposeOnly = !lotWfPurposeOnly;
+    renderLotWf(note);
+  }
+});
+// Drag across cells to choose a range (like Excel); Ctrl+C copies it, Delete empties it, Esc lets go.
+element("lot-wf").addEventListener("mousedown", event => {
+  const cell = event.target.closest("tbody td");
+  if (!cell || event.button !== 0) return;
+  const pos = lotCellPos(cell);
+  if (event.shiftKey && lotRange) {
+    event.preventDefault();
+    lotRange.b = pos;
+    paintLotRange();
+    element("lot-wf").focus({preventScroll:true});
+    return;
+  }
+  lotDrag = pos;
+  lotRange = null;
+  if (pos.col === 0) {
+    // The WF number cell: choose it (and drag from it) without typing.
+    event.preventDefault();
+    lotRange = {a:pos, b:pos};
+    element("lot-wf").focus({preventScroll:true});
+  }
+  paintLotRange();
+});
+element("lot-wf").addEventListener("mousemove", event => {
+  if (!lotDrag || !(event.buttons & 1)) return;
+  const cell = event.target.closest("tbody td");
+  if (!cell) return;
+  const pos = lotCellPos(cell);
+  if (!lotRange && pos.row === lotDrag.row && pos.col === lotDrag.col) return;
+  event.preventDefault();
+  if (!lotRange || document.activeElement?.closest?.('[data-bind="lot-wf"] input')) {
+    window.getSelection().removeAllRanges();
+    element("lot-wf").focus({preventScroll:true});
+  }
+  lotRange = {a:lotDrag, b:pos};
+  element("lot-wf").classList.add("ar-lot-selecting");
+  paintLotRange();
+});
+document.addEventListener("mouseup", () => {
+  lotDrag = null;
+  element("lot-wf").classList.remove("ar-lot-selecting");
+});
+element("lot-wf").addEventListener("focusin", event => {
+  if (event.target.matches("input") && lotRange && !lotDrag) { lotRange = null; paintLotRange(); }
+});
+element("lot-wf").addEventListener("keydown", event => {
+  const note = activeNote();
+  if (lotRange && event.target === element("lot-wf")) {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "c") { event.preventDefault(); copyLotCells(false); }
+    else if (event.key === "Escape") { lotRange = null; paintLotRange(); }
+    else if ((event.key === "Delete" || event.key === "Backspace") && note) {
+      event.preventDefault();
+      const box = lotRangeBox();
+      const changes = [];
+      for (const row of element("lot-wf").querySelector("tbody").rows) {
+        if (row.sectionRowIndex < box.top || row.sectionRowIndex > box.bottom) continue;
+        for (const [col, key] of [[1, "purpose"], [2, "assign"]]) if (col >= box.left && col <= box.right) changes.push([row.dataset.wafer, key, ""]);
+      }
+      setLotWf(note, changes);
+      for (const [wafer, key] of changes) {
+        const input = element("lot-wf").querySelector('[data-lot-wf="' + wafer + '"][data-lot-wf-key="' + key + '"]');
+        if (input) input.value = "";
+      }
+    }
+    return;
+  }
+  // Enter / ↑ / ↓ move between rows, like a spreadsheet.
+  const input = event.target.closest("[data-lot-wf]");
+  if (!input || event.isComposing || !["Enter", "ArrowDown", "ArrowUp"].includes(event.key)) return;
+  const up = event.key === "ArrowUp" || (event.key === "Enter" && event.shiftKey);
+  const row = input.closest("tr");
+  const next = (up ? row.previousElementSibling : row.nextElementSibling)?.querySelector('[data-lot-wf-key="' + input.dataset.lotWfKey + '"]');
+  if (!next) return;
+  event.preventDefault();
+  next.focus();
+  next.select();
+});
+// Pasting several cells copied from Excel fills down (and to the right) from this cell.
+element("lot-wf").addEventListener("paste", event => {
+  const input = event.target.closest("[data-lot-wf]");
+  const note = activeNote();
+  const text = event.clipboardData?.getData("text/plain") || "";
+  if (!input || !note || !/[\t\n]/.test(text.replace(/\r?\n$/, ""))) return;
+  event.preventDefault();
+  let lines = text.replace(/\r/g, "").replace(/\n$/, "").split("\n").map(line => line.split("\t"));
+  // A copy that starts with the WF column (#3, #4 …) leaves that column out.
+  if (lines.every(cells => /^#?\d+$/.test(cells[0].trim())) && lines.some(cells => cells.length > 1)) lines = lines.map(cells => cells.slice(1));
+  const keys = ["purpose", "assign"];
+  const first = keys.indexOf(input.dataset.lotWfKey);
+  const start = Number(input.dataset.lotWf);
+  const changes = [];
+  lines.forEach((cells, offset) => {
+    const wafer = start + offset;
+    if (wafer > LOT_WAFERS) return;
+    cells.forEach((value, index) => { if (first + index < keys.length) changes.push([String(wafer), keys[first + index], value.trim()]); });
+  });
+  setLotWf(note, changes);
+  renderLotWf(note);
+  const status = element("lot-wf").querySelector(".ar-lot-wf-status");
+  if (status) status.textContent = Math.min(lines.length, LOT_WAFERS - start + 1) + "줄을 붙여넣었습니다.";
+});
+element("lot-tabs").addEventListener("click", event => {
+  const control = event.target.closest("[data-lot-tab]");
+  if (!control) return;
+  flushPendingSave();
+  lotTab = control.dataset.lotTab;
+  showLotTab();
 });
 element("note-list-tools").addEventListener("click", event => {
   const control = event.target.closest("[data-doc-filter]");
@@ -3290,13 +3791,13 @@ function navigate(page) {
   });
   const documentConfig = documentPage(page);
   root.querySelectorAll("[data-panel]").forEach(panel => panel.hidden = panel.dataset.panel !== (documentConfig ? "notes" : page));
-  element("primary-label").textContent = documentConfig?.add ?? (page === "links" ? "행 추가" : page === "quick" ? "새 빠른 메모" : page === "issues" ? "새 이슈" : "일정 · 할 일 추가");
+  element("primary-label").textContent = documentConfig?.add ?? (page === "links" ? "행 추가" : page === "quick" ? "새 빠른 메모" : page === "issues" ? "새 이슈" : page === "items" ? "할 일 추가" : "일정 · 할 일 추가");
   root.querySelector('[data-action="column"]').hidden = page !== "links";
-  root.querySelector('[data-action="new-item"]').hidden = page === "trash" || page === "settings" || page === "web";
-  root.querySelector('[data-action="page-file"]').hidden = page === "trash" || page === "settings" || page === "issues" || page === "web";
+  root.querySelector('[data-action="new-item"]').hidden = page === "trash" || page === "settings";
+  root.querySelector('[data-action="page-file"]').hidden = page === "trash" || page === "settings" || page === "issues";
   if (page === "trash") renderTrash();
   else if (documentConfig) notePreview();
-  else ({calendar:monthPreview, items:itemsPreview, projects:projectPreview, links:linksPreview, settings:settingsPreview, board:boardPreview, quick:quickPreview, issues:issuesPreview, web:webPreview})[page]();
+  else ({calendar:monthPreview, items:itemsPreview, projects:projectPreview, links:linksPreview, settings:settingsPreview, quick:quickPreview, issues:issuesPreview})[page]();
   refreshRecent();
 }
 // ---------- 최근 편집: newest edited notes, LOT records, plans and projects ----------
@@ -3309,7 +3810,7 @@ function recentEntries() {
   const add = (time, kind, name, exists, open) => { if (Number.isFinite(Date.parse(time || ""))) entries.push({time:Date.parse(time), kind, name, exists, open}); };
   for (const [page, list, kind] of [["notes", data.notes, "노트"], ["lots", data.lotNotes || [], "LOT"]])
     for (const note of list) if (!note.deletedAt)
-      add(note.updatedAt, kind, note.title.trim() || (page === "lots" ? "제목 없는 LOT" : "제목 없는 노트"),
+      add(editedTime(note), kind, note.title.trim() || (page === "lots" ? "제목 없는 LOT" : "제목 없는 노트"),
         () => notesFor(page).includes(note) && !note.deletedAt, () => {
           if (state.page !== page) navigate(page);
           openNote(note.id);
@@ -3325,7 +3826,7 @@ function recentEntries() {
   const projects = new Set(allProjectKeys());
   for (const [key, info] of Object.entries(data.projectInfo || {}))
     if (projects.has(key))
-      add(info.updatedAt, "프로젝트", key, () => allProjectKeys().includes(key), () => openProject(key, info.html ? "note" : "flow"));
+      add(editedTime(info), "프로젝트", key, () => allProjectKeys().includes(key), () => openProject(key, info.html ? "note" : "flow"));
   return entries.sort((a, b) => b.time - a.time).slice(0, RECENT_LIMIT);
 }
 let recentActions = [];
@@ -3396,13 +3897,13 @@ function openItem(item, occurrence = null) {
   state.item = item ? item.id : null;
   state.occurrence = occurrence || item?.date || null;
   const rule = item && recurrence(item);
-  element("form-title").textContent = rule ? "반복 일정 편집" : item ? "일정 · 할 일 편집" : "일정 · 할 일 추가";
+  element("form-title").textContent = rule ? "반복 일정 편집" : item ? "일정 · 할 일 편집" : state.page === "items" ? "할 일 추가" : "일정 · 할 일 추가";
   const note = element("item-series-note");
   note.textContent = rule ? "편집 내용은 반복 일정 전체에 적용됩니다." : "";
   note.hidden = !rule;
   form.querySelector('[data-action="delete-item"]').hidden = !item;
   projectOptions();
-  loadScheduleFields(item || {date:state.day, time:setting("defaultTime"), kind:"task", status:"todo", project:state.page === "projects" ? projectName(state.project) : state.page === "board" ? projectName(state.boardProject) : ""});
+  loadScheduleFields(item || {date:state.day, time:setting("defaultTime"), kind:"task", status:"todo", project:state.page === "projects" ? projectName(state.project) : state.page === "items" ? projectName(state.boardProject) : ""});
   showStatusHistory(item);
   initialItemDraft = itemDraft();
   dialog.showModal();
@@ -3418,7 +3919,7 @@ form.addEventListener("submit", event => {
     if (record.kind === "task") setTaskStatus(stored,record.status);
     Object.assign(stored, record);
   }
-  else data.items.push({id:nextId(data.items), ...record});
+  else data.items.push({id:newId(), ...record});
   // Saved from a quick memo: the memo has moved, so it leaves the quick memo list.
   if (!stored && state.convertMemo) {
     const memos = quickMemos();
@@ -3488,7 +3989,8 @@ function searchMatches(query) {
       const body = template.content.textContent || "";
       const index = normalized(body).indexOf(terms[0]);
       const start = Math.max(0, index - 22);
-      add(page, note.id, pages[page], note.title || documentPage(page).blankTitle, body.slice(start, start + 100), [body]);
+      const lotExtras = page === "lots" ? [note.purpose, note.owner, note.wafers, note.resultUrl, ...Object.values(note.wf || {}).flatMap(row => [row?.purpose, row?.assign])].filter(Boolean) : [];
+      add(page, note.id, pages[page], note.title || documentPage(page).blankTitle, body.slice(start, start + 100), [body, ...lotExtras]);
     }
   }
   for (const project of data.projects) add("projects", project, "프로젝트", project, projectPurpose(project), [data.projectInfo?.[project]?.memo]);
@@ -3570,9 +4072,9 @@ function openResult(type, id) {
     flash([row, label], row?.querySelector("button"));
   } else if (documentPage(type)) {
     docFilters[type] = "all";
-    state.selectedNotes[type] = Number(id);
+    state.selectedNotes[type] = String(id);
     openNotes[type] ??= [];
-    if (!openNotes[type].includes(Number(id))) openNotes[type].push(Number(id));
+    if (!openNotes[type].includes(String(id))) openNotes[type].push(String(id));
     navigate(type);
     const range = noteMatchRange(query);
     if (range) flash([editor], element("note-title"), range);
@@ -3587,7 +4089,7 @@ function openResult(type, id) {
   } else if (type === "flow" || type === "flow-step") {
     openFlowResult(type, id);
   } else if (type === "issue" || type === "issue-item") {
-    const [issueId, itemId] = String(id).split(":").map(Number);
+    const [issueId, itemId] = String(id).split(":");
     if (itemId) issueState.item = itemId;
     openIssue(issueId, "map");
     const card = itemId && element("issue-map").querySelector('[data-issue-item="' + itemId + '"]');
@@ -3671,8 +4173,8 @@ root.addEventListener("click", event => {
   } else if (filter) {
     state.filter = filter;
     itemsPreview();
-  } else if (control.dataset.kindFilter !== undefined) {
-    state.kindFilter = control.dataset.kindFilter;
+  } else if (control.dataset.itemView !== undefined) {
+    state.itemView = control.dataset.itemView;
     itemsPreview();
   } else if (note) {
     openNote(note);
@@ -3730,7 +4232,7 @@ root.addEventListener("change", event => {
   if (select === element("board-project-filter")) {
     state.boardProject = select.value;
     clearHighlight();
-    boardPreview();
+    itemsPreview();
   } else if (select === element("project-filter")) {
     state.project = select.value;
     clearHighlight();
@@ -3761,14 +4263,25 @@ function trimHistory(list) {
 let saveTimer = 0;
 let writePending = false;
 let editorDirty = false;
-function scheduleSave() {
+// Saving fast while typing in a note: when only note text changed since the last save, the save checks
+// just those records (change time) instead of every record (change times, deletion records).
+// Any other change (scheduleSave, or saveWorkspace called directly) makes the next save check everything.
+let fullTrack = true;
+let lightSave = false;
+const touchedRecords = new Set();
+function queueSave() {
   writePending = true;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(flushPendingSave, 1000);
 }
+function scheduleSave() {
+  fullTrack = true;
+  queueSave();
+}
 function markEditorDirty() {
   editorDirty = true;
-  scheduleSave();
+  if (editorNote) touchedRecords.add(editorNote);
+  queueSave();
 }
 // Pull unsaved editor text into the note; called at the start of every real save.
 function absorbPendingEdits() {
@@ -3778,7 +4291,9 @@ function absorbPendingEdits() {
   writePending = false;
 }
 function flushPendingSave() {
-  if (writePending || editorDirty) saveWorkspace();
+  if (!writePending && !editorDirty) return;
+  lightSave = !fullTrack;
+  try { saveWorkspace(); } finally { lightSave = false; }
 }
 // Leaving the window, hiding it, or closing: write now.
 window.addEventListener("blur", flushPendingSave);
@@ -3786,33 +4301,277 @@ window.addEventListener("pagehide", flushPendingSave);
 window.addEventListener("beforeunload", flushPendingSave);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushPendingSave(); });
 root.addEventListener("input", event => { if (editableTarget(event.target)) history.inputAt = Date.now(); }, true);
-// Plans get a "last modified" time whenever anything in them changes.
-const flowSignatures = new Map();
-function flowSignature(flow) {
-  const {createdAt, updatedAt, ...rest} = flow;
+// ---------- Records: ids, change times and deletion records (ready for sharing projects later) ----------
+// Every record (일정 · 할 일, 노트, LOT, 계획과 단계, 이슈와 이슈 항목, 빠른 메모, URL, 즐겨찾기) has:
+//   id        – unique text, never reused, the same on every PC (old numbered data is upgraded once)
+//   createdAt – when it was made;  updatedAt – when it last changed
+// Projects are named; data.projectInfo[name].id stays the same when the project is renamed.
+// A record that is removed for good leaves {kind, id, parent?, at} in data.deleted (no content).
+// updatedAt changes on every change (also 즐겨찾기, 고정, 휴지통, 숨기기) – this is what sharing compares.
+// Notes, LOTs, issues and projects also have editedAt: when their content was last written. The
+// "최근 편집" order and the "마지막 수정" shown on screen use editedAt, so starring does not move them.
+const recordSignatures = new Map();
+let knownRecords = new Map();
+function recordKey(kind, id, parent) { return kind + ":" + (parent == null ? "" : parent + "/") + id; }
+function listOf(value) { return Array.isArray(value) ? value.filter(record => record && typeof record === "object") : []; }
+// The record's content without its times. A step leaves out its sub-steps (records of their own);
+// a plan leaves out its steps' content and keeps only their order (a changed step changes the plan anyway).
+// Kinds whose screen order follows editedAt.
+const editedKinds = new Set(["notes", "lotNotes", "issues", "projects"]);
+function editedTime(record) { return record ? record.editedAt || record.updatedAt || "" : ""; }
+// Writing in a note, LOT, issue or project note: editedAt for those, updatedAt for the others (steps,
+// issue items); updatedAt of the first ones follows at the next save.
+function markEdited(record, now = new Date().toISOString()) {
+  const place = recordPlaces.get(record);
+  if ((place && editedKinds.has(place.kind)) || "editedAt" in record) record.editedAt = now;
+  else record.updatedAt = now;
+}
+function recordSignature(kind, record) {
+  if (kind === "notes" || kind === "lotNotes" || kind === "projects") {
+    // The text itself is left out (long); editedAt changes whenever it is written.
+    const {html, createdAt, updatedAt, ...rest} = record;
+    return JSON.stringify(rest) + "|" + (typeof html === "string" ? html.length : 0);
+  }
+  if (kind === "issues") {
+    const {html, items, createdAt, updatedAt, ...rest} = record;
+    return JSON.stringify(rest) + "|" + (typeof html === "string" ? html.length : 0);
+  }
+  if (kind === "steps") {
+    const {children, createdAt, updatedAt, ...rest} = record;
+    return JSON.stringify(rest);
+  }
+  if (kind === "flows") {
+    const {steps, createdAt, updatedAt, ...rest} = record;
+    let shape = "";
+    visitSteps(steps, (step, ancestors) => { shape += ancestors.length + ":" + step.id + ","; });
+    return JSON.stringify(rest) + "|" + shape;
+  }
+  const {createdAt, updatedAt, ...rest} = record;
   return JSON.stringify(rest);
 }
-function rememberFlows() {
-  flowSignatures.clear();
-  for (const flow of data.flows || []) flowSignatures.set(flow.id, flowSignature(flow));
-}
-function stampFlows() {
-  const now = new Date().toISOString();
-  for (const flow of data.flows || []) {
-    const signature = flowSignature(flow);
-    const before = flowSignatures.get(flow.id);
-    if (before === undefined) {
-      flow.createdAt ??= now;
-      flow.updatedAt ??= now;
-    } else if (before !== signature) flow.updatedAt = now;
-    flowSignatures.set(flow.id, signature);
+// Calls visit(kind, record, parent) for every record that gets its updatedAt here.
+function eachStamped(visit, onlyFlows = false) {
+  if (!onlyFlows) for (const kind of ["items", "notes", "lotNotes", "quickMemos", "links", "webBookmarks", "issues"]) for (const record of listOf(data[kind])) visit(kind, record, null);
+  if (!onlyFlows) for (const name of projectNames()) { const info = data.projectInfo?.[name]; if (info?.id) visit("projects", info, null); }
+  for (const flow of listOf(data.flows)) {
+    visitSteps(flow.steps, step => visit("steps", step, flow));
+    visit("flows", flow, null);
   }
+  if (!onlyFlows) for (const issue of listOf(data.issues)) for (const item of listOf(issue.items)) visit("issueItems", item, issue);
+}
+// Calls visit(kind, record, parent) for every record; parent is the plan of a step or the issue of an issue item.
+function eachRecord(visit, workspace = data) {
+  for (const kind of ["items", "notes", "lotNotes", "quickMemos", "links", "webBookmarks", "flows", "issues"])
+    for (const record of Array.isArray(workspace[kind]) ? workspace[kind] : []) {
+      if (!record || typeof record !== "object") continue;
+      visit(kind, record, null);
+      if (kind === "flows") visitSteps(record.steps, step => visit("steps", step, record));
+      if (kind === "issues") for (const item of Array.isArray(record.items) ? record.items : []) visit("issueItems", item, record);
+    }
+}
+let recordPlaces = new WeakMap(); // record → {kind, key, parent}, refreshed by every full check
+function stampRecords(onlyFlows = false) {
+  const now = new Date().toISOString();
+  let stepChanged = false; // steps are visited just before their plan
+  eachStamped((kind, record, parent) => {
+    const key = recordKey(kind, record.id, parent?.id);
+    recordPlaces.set(record, {kind, key, parent});
+    const signature = recordSignature(kind, record);
+    const before = recordSignatures.get(key);
+    recordSignatures.set(key, signature);
+    let changed = true;
+    if (before === undefined) {
+      record.createdAt ??= now;
+      record.updatedAt ??= record.createdAt;
+      if (editedKinds.has(kind)) record.editedAt ??= record.updatedAt;
+    } else if (before !== signature) record.updatedAt = now;
+    else changed = false;
+    if (kind === "steps") { stepChanged ||= changed; return; }
+    if (kind === "flows") {
+      if (!changed && stepChanged) record.updatedAt = now; // a step was added, edited or moved
+      stepChanged = false;
+    }
+  }, onlyFlows);
+}
+// Plans: the "last modified" time shown on screen is kept up to date while drawing.
+function stampFlows() { stampRecords(true); }
+// After loading or undo: what is there now is the starting point, not a change.
+function rememberRecords() {
+  recordSignatures.clear();
+  recordPlaces = new WeakMap();
+  eachStamped((kind, record, parent) => {
+    const key = recordKey(kind, record.id, parent?.id);
+    recordPlaces.set(record, {kind, key, parent});
+    recordSignatures.set(key, recordSignature(kind, record));
+  });
+}
+// Light check: only the records whose text was typed in (their editedAt was set while typing);
+// each changed one gets updatedAt here, and a step's plan too.
+function trackTouched() {
+  const now = new Date().toISOString();
+  for (const record of touchedRecords) {
+    const place = recordPlaces.get(record);
+    if (!place) continue;
+    const signature = recordSignature(place.kind, record);
+    if (recordSignatures.get(place.key) === signature) continue;
+    recordSignatures.set(place.key, signature);
+    record.updatedAt = now;
+    if (place.kind === "steps") place.parent.updatedAt = now;
+  }
+}
+function projectNames(workspace = data) {
+  const names = new Set((Array.isArray(workspace.projects) ? workspace.projects : []).filter(name => typeof name === "string" && name));
+  for (const list of [workspace.flows, workspace.items])
+    for (const record of Array.isArray(list) ? list : []) if (typeof record?.project === "string" && record.project) names.add(record.project);
+  return names;
+}
+// Every project gets an id and times. A project without times takes them from its oldest plan or to-do.
+function ensureProjectIds(workspace = data) {
+  let added = 0;
+  for (const name of projectNames(workspace)) {
+    workspace.projectInfo ??= {};
+    const info = workspace.projectInfo[name] ??= {};
+    if (typeof info.id !== "string" || !info.id) { info.id = newId(); added++; }
+    if (!info.createdAt) {
+      const times = [workspace.flows, workspace.items].flatMap(list => Array.isArray(list) ? list : [])
+        .filter(record => record?.project === name).map(record => record.createdAt).filter(Boolean).sort();
+      info.createdAt = times[0] || new Date().toISOString();
+      added++;
+    }
+    if (!info.updatedAt) { info.updatedAt = info.createdAt; added++; }
+    if (!info.editedAt) { info.editedAt = info.updatedAt; added++; }
+  }
+  return added;
+}
+function presentRecords() {
+  const found = new Map();
+  eachRecord((kind, record, parent) => {
+    const entry = parent ? {kind, id:record.id, parent:parent.id} : {kind, id:record.id};
+    found.set(recordKey(kind, record.id, parent?.id), entry);
+  });
+  for (const name of projectNames()) {
+    const id = data.projectInfo?.[name]?.id;
+    if (id) found.set(recordKey("projects", id), {kind:"projects", id});
+  }
+  return found;
+}
+function markDeleted(entries, at = new Date().toISOString()) {
+  if (!entries.length) return;
+  data.deleted = Array.isArray(data.deleted) ? data.deleted : [];
+  const listed = new Set(data.deleted.map(entry => recordKey(entry.kind, entry.id, entry.parent)));
+  for (const entry of entries)
+    if (!listed.has(recordKey(entry.kind, entry.id, entry.parent))) data.deleted.push({...entry, at});
+}
+// Compares with the last save: records that are gone get a deletion record
+// (a step or issue item only when its plan / issue is still there); records that came back lose theirs.
+function trackDeletions() {
+  const present = presentRecords();
+  const gone = [];
+  for (const [key, entry] of knownRecords) {
+    if (present.has(key)) continue;
+    const parentKind = entry.kind === "steps" ? "flows" : entry.kind === "issueItems" ? "issues" : null;
+    if (parentKind && !present.has(recordKey(parentKind, entry.parent))) continue;
+    gone.push(entry);
+  }
+  markDeleted(gone);
+  if (Array.isArray(data.deleted) && data.deleted.some(entry => present.has(recordKey(entry.kind, entry.id, entry.parent))))
+    data.deleted = data.deleted.filter(entry => !present.has(recordKey(entry.kind, entry.id, entry.parent)));
+  knownRecords = present;
+}
+// Runs on every save.
+function trackRecords() {
+  ensureProjectIds();
+  stampRecords();
+  trackDeletions();
+}
+// # links inside note text: data-doc-link="notes:<id>" / "lots:<id>". maps = {notes:Map, lots:Map} (old id → new id).
+const docLinkPattern = /data-doc-link="(notes|lots):([^"]*)"/g;
+function relinkDocs(value, maps) {
+  if (typeof value === "string") {
+    if (!value.includes("data-doc-link")) return value;
+    return value.replace(docLinkPattern, (whole, kind, id) => maps[kind]?.has(id) ? 'data-doc-link="' + kind + ":" + maps[kind].get(id) + '"' : whole);
+  }
+  if (value && typeof value === "object")
+    for (const key of Object.keys(value)) value[key] = relinkDocs(value[key], maps);
+  return value;
+}
+// A copied plan gets new step ids; the arrows between its steps follow.
+function freshStepIds(flow) {
+  const renamed = new Map();
+  visitSteps(flow.steps, step => {
+    const next = newId();
+    if (step.id != null && !renamed.has(String(step.id))) renamed.set(String(step.id), next);
+    step.id = next;
+  });
+  visitSteps(flow.steps, step => {
+    if (Array.isArray(step.after)) step.after = step.after.map(id => renamed.get(String(id))).filter(Boolean);
+  });
+}
+// Old workspaces numbered their records 1, 2, 3… (numbers that repeat between PCs). Each such record
+// gets a unique id once, and everything that points at it follows: # links in note text, the LOT of an
+// issue, plan and issue order, arrows between steps, the issue tree. Ids that repeat inside one list are
+// made unique too. Missing createdAt / updatedAt are filled in. Returns true when anything changed.
+function upgradeWorkspace(workspace = data) {
+  let changed = 0;
+  const give = records => {
+    const renamed = new Map(), seen = new Set();
+    for (const record of Array.isArray(records) ? records : []) {
+      if (!record || typeof record !== "object") continue;
+      const old = record.id;
+      if (typeof old === "string" && old && !seen.has(old)) { seen.add(old); continue; }
+      const next = newId();
+      if (old != null && old !== "" && !renamed.has(String(old))) renamed.set(String(old), next);
+      record.id = next;
+      seen.add(next);
+      changed++;
+    }
+    return renamed;
+  };
+  const follow = (renamed, id) => id == null || id === "" ? id : renamed.get(String(id)) ?? String(id);
+  const notes = give(workspace.notes), lots = give(workspace.lotNotes);
+  for (const kind of ["items", "quickMemos", "links", "webBookmarks"]) give(workspace[kind]);
+  const flows = give(workspace.flows);
+  for (const flow of Array.isArray(workspace.flows) ? workspace.flows : []) {
+    const all = [];
+    visitSteps(flow.steps, step => all.push(step));
+    const steps = give(all);
+    if (steps.size) visitSteps(flow.steps, step => { if (Array.isArray(step.after)) step.after = step.after.map(id => follow(steps, id)); });
+  }
+  if (flows.size && workspace.planOrder && typeof workspace.planOrder === "object")
+    for (const key of Object.keys(workspace.planOrder))
+      if (Array.isArray(workspace.planOrder[key])) workspace.planOrder[key] = workspace.planOrder[key].map(id => follow(flows, id));
+  const issueIds = give(workspace.issues);
+  for (const issue of Array.isArray(workspace.issues) ? workspace.issues : []) {
+    const items = give(issue.items);
+    if (items.size) for (const item of issue.items) item.parent = item.parent == null || item.parent === "" ? null : follow(items, item.parent);
+    if (issue.lot != null && issue.lot !== "" && typeof issue.lot !== "string") { issue.lot = follow(lots, issue.lot); changed++; }
+  }
+  if (issueIds.size && Array.isArray(workspace.issueOrder)) workspace.issueOrder = workspace.issueOrder.map(id => follow(issueIds, id));
+  if (notes.size || lots.size) relinkDocs(workspace, {notes, lots});
+  if ("nextLinkId" in workspace) { delete workspace.nextLinkId; changed++; }
+  changed += ensureProjectIds(workspace);
+  // Times: sub-records without their own take those of their plan / issue.
+  const now = new Date().toISOString();
+  eachRecord((kind, record, parent) => {
+    const created = record.createdAt || record.updatedAt || parent?.createdAt || now;
+    const updated = record.updatedAt || (parent ? parent.updatedAt : "") || created;
+    if (record.createdAt !== created || record.updatedAt !== updated) {
+      record.createdAt = created;
+      record.updatedAt = updated;
+      changed++;
+    }
+    if (editedKinds.has(kind) && !record.editedAt) { record.editedAt = record.updatedAt; changed++; }
+  }, workspace);
+  if (!Array.isArray(workspace.deleted)) workspace.deleted = [];
+  return changed > 0;
 }
 // Returns the workspace as JSON text (made once per save and reused by the desktop app's file write).
 function trackHistory() {
   absorbPendingEdits();
   if (history.last === null || history.restoring) return undefined;
-  stampFlows();
+  if (lightSave) trackTouched(); else trackRecords();
+  fullTrack = false;
+  touchedRecords.clear();
   const current = JSON.stringify(data);
   if (current === history.last) return current;
   const now = Date.now();
@@ -3829,7 +4588,8 @@ function trackHistory() {
   return current;
 }
 function startHistory() {
-  rememberFlows();
+  rememberRecords();
+  knownRecords = presentRecords();
   history.last = JSON.stringify(data);
   history.undo = [];
   history.redo = [];
@@ -3838,7 +4598,8 @@ function restoreSnapshot(snapshot) {
   closeActionMenu();
   history.restoring = true;
   data = JSON.parse(snapshot);
-  rememberFlows();
+  // Change times: the restored state is not a new edit. Deletion records follow at the next save.
+  rememberRecords();
   if (!matches(data.flows, flowState.id)) flowState.id = data.flows[0]?.id ?? null;
   if (!currentStep()) flowState.step = currentFlow()?.steps[0]?.id ?? null;
   // The open project may not exist in the restored data (e.g. undoing a rename).
@@ -3852,6 +4613,7 @@ function restoreSnapshot(snapshot) {
   navigate(state.page);
   saveWorkspace();
   history.restoring = false;
+  fullTrack = true; // the next save compares everything (deletion records follow the restored state)
   history.last = snapshot;
   history.lastAt = 0;
 }
@@ -3938,11 +4700,12 @@ function devDummyData() {
   const ago = (days, hours = 0) => new Date(Date.now() - days * 86400000 - hours * 3600000).toISOString();
   const p = text => "<p>" + text + "</p>";
   const table = rows => '<table><tbody>' + rows.map(row => "<tr>" + row.map(cell => "<td>" + cell + "</td>").join("") + "</tr>").join("") + "</tbody></table>";
-  const projects = ["A공정 수율 개선", "신규 설비 셋업", "고객 품질 대응"];
+  const projects = ["A공정 수율 개선", "신규 설비 셋업", "고객 품질 대응", "차세대 증착 장비 도입에 따른 공정 조건 최적화 및 양산 이관 검증 프로젝트 (긴 이름 예시)"];
   let itemId = 1;
   const item = (kind, title, offset, extra = {}) => ({id:itemId++, title, emoji:"", kind, date:day(offset), time:extra.time ?? "09:00", endDate:extra.endDate || "", endTime:extra.endTime || "",
     priority:extra.priority ?? "", project:extra.project ?? "", owner:extra.owner ?? "", memo:extra.memo ?? "", tags:extra.tags ?? [],
-    status:kind === "task" ? (extra.status || "todo") : null, category:kind === "event" ? (extra.category ?? "회의") : "", marker:extra.marker || "", ...(extra.repeat ? {repeat:extra.repeat} : {})});
+    status:kind === "task" ? (extra.status || "todo") : null, category:kind === "event" ? (extra.category ?? "회의") : "", marker:extra.marker || "", ...(extra.repeat ? {repeat:extra.repeat} : {}),
+    createdAt:ago(Math.max(1, (extra.made ?? 7) - Math.min(offset, 0)), itemId % 5), updatedAt:ago(1, itemId % 5)});
   const items = [
     item("event", "주간 공정 회의", -7, {repeat:{frequency:"weekly", weekdays:[1], excluded:[]}, time:"10:00", endTime:"11:00", project:projects[0]}),
     item("event", "고객사 방문 미팅", 2, {time:"14:00", endTime:"16:00", project:projects[2], marker:"red", category:"외부"}),
@@ -3959,7 +4722,8 @@ function devDummyData() {
     item("task", "고객 문의 회신", 0, {status:"doing", priority:"0", project:projects[2], owner:"나", time:"16:00"}),
     item("task", "주간 업무 정리", 4, {status:"todo", owner:"나", time:""}),
     item("task", "예비 부품 발주", -2, {status:"done", project:projects[1], owner:"김책임"}),
-    item("task", "SPC 차트 업데이트", 9, {status:"todo", priority:"2", project:projects[0], owner:"이선임"})
+    item("task", "SPC 차트 업데이트", 9, {status:"todo", priority:"2", project:projects[0], owner:"이선임", made:2}),
+    item("task", "증착 장비 조건 매트릭스 작성", 4, {status:"todo", priority:"1", project:projects[3], owner:"나", made:1})
   ];
   const notes = [
     {id:1, title:"주간 회의록 — 공정 이슈", favorite:true, html:p("[" + day(-1) + "] 참석: 김책임, 이선임, 나") + p("1. 두께 균일도 저하 원인: 챔버 온도 편차 추정") + p("2. 다음 주까지 온도 프로파일 비교") + table([["항목", "현재", "목표"], ["균일도", "2.8%", "2.0%"], ["수율", "93.1%", "95%"]])},
@@ -3971,8 +4735,23 @@ function devDummyData() {
     {id:7, title:"이번 달 할 일 메모", html:p("보고서 2건, 고객 회신 1건")},
     {id:8, title:"아주 긴 제목의 노트 — 최근 편집 메뉴와 목록에서 말줄임이 잘 되는지 확인하기 위한 예시", html:p("긴 제목 확인용")}
   ].map((note, index) => ({createdAt:ago(30 - index * 3), updatedAt:ago(index, 2), ...note}));
-  const lotNotes = ["2611-07", "2611-12", "2612-01", "2612-03", "2612-05"].map((lot, index) => ({
-    id:index + 1, title:"LOT " + lot, createdAt:ago(20 - index * 3), updatedAt:ago(index * 2, 1), favorite:index === 0,
+  // 담당자: automatic (unique 배정 values) unless manual is given.
+  const lotInfo = [
+    {lot:"KP4A1207.1", purpose:"두께 균일도 개선 split", wafers:"1, 2, 3, 7", url:"https://example.com/report/KP4A1207",
+      wf:{1:["Ref (기존 조건)", "ETCH"], 2:["압력 -10%", "ETCH"], 3:["압력 +10%", "ETCH, CM"], 7:["두께 측정", "PHOTO"]}},
+    {lot:"KP4A1212.1", purpose:"식각 rate 확인", wafers:"4-6", url:"",
+      wf:{4:["Etch rate 확인", "ETCH"], 5:["Etch rate 확인", "etch"], 6:["CD 측정", "PHOTO"]}},
+    {lot:"KP4B0103.2", purpose:"세정 후 파티클 비교", wafers:"1, 10", url:"https://example.com/report/KP4B0103",
+      wf:{1:["세정 전 파티클", "CLN"], 10:["세정 후 파티클", "CLN / CM"]}},
+    {lot:"KP4B0115.1", purpose:"", manual:"나", wafers:"", url:"", wf:{}},
+    {lot:"KP4C0205.1", purpose:"열처리 온도 split", manual:"김책임", wafers:"2, 4, 6, 8", url:"",
+      wf:{2:["900℃", "DIFF"], 4:["950℃", "DIFF"], 6:["1000℃", "DIFF"], 8:["Reference", "보관"]}}
+  ];
+  const lotNotes = lotInfo.map((info, index) => ({
+    id:index + 1, title:info.lot, purpose:info.purpose, wafers:info.wafers, resultUrl:info.url,
+    wf:Object.fromEntries(Object.entries(info.wf).map(([wafer, [purpose, assign]]) => [wafer, {purpose, assign}])),
+    createdAt:ago(20 - index * 3), updatedAt:ago(index * 2, 1), favorite:index === 0,
+    ownerManual:Boolean(info.manual), owner:info.manual || [...new Set(Object.values(info.wf).flatMap(([, assign]) => assign.split(/[,/]+/).map(part => part.trim().toUpperCase()).filter(Boolean)))].join(", "),
     html:p("공정: " + ["증착", "식각", "세정", "증착", "열처리"][index]) + table([["Wafer", "두께(nm)", "판정"], ["#1", 101 + index, "OK"], ["#2", 98 + index, index === 2 ? "NG" : "OK"]])
   }));
   const step = (id, title, status, start, due, after, children = []) => ({id, title, status, memo:"", start:day(start), due:day(due), after, children, lot:"", item:"", owner:""});
@@ -3992,12 +4771,23 @@ function devDummyData() {
       step(1, "반입", "done", -10, -9, []), step(2, "전원·배관", "done", -8, -6, [1]), step(3, "기본 점검", "doing", -5, 1, [2]),
       step(4, "시운전", "todo", 2, 6, [3]), step(5, "안전 점검", "todo", 2, 4, [3]), step(6, "조건 확정", "todo", 7, 12, [4, 5]),
       step(7, "별도 확인 항목", "todo", 0, 3, [])
+    ]},
+    // Branches like the issue map: each step sits on the top line of the steps after it.
+    {id:4, title:"병렬 평가 흐름 (갈래 예시)", project:projects[3], purpose:"조건 3가지를 나눠 평가하고 결과 종합", createdAt:ago(5), updatedAt:ago(0, 4), steps:[
+      step(1, "요구 사양 확인", "done", -5, -4, []),
+      step(2, "조건 A 평가", "doing", -3, 2, [1]),
+      step(5, "A 두께 측정", "doing", -1, 1, [2]),
+      step(6, "A 균일도 분석", "todo", 2, 3, [2]),
+      step(3, "조건 B 평가", "todo", -3, 3, [1], [step(31, "시료 준비", "done", -3, -2, []), step(32, "레시피 입력", "todo", 0, 1, [])]),
+      step(7, "B 두께 측정", "todo", 4, 5, [3]),
+      step(4, "조건 C 평가", "todo", 1, 4, [1]),
+      step(8, "결과 종합", "todo", 6, 8, [5, 6])
     ]}
   ];
   // Step notes, so 프로젝트 노트 shows them gathered in order.
   const stepNotes = {1:p("조건 3가지 확정: 온도 350/360/370℃") + p("참고 LOT: 2611-07"), 2:p("시료 12매 준비 완료"), 4:p("측정 중 챔버 2번 온도 편차 발견 → 이슈") + table([["시료", "두께", "균일도"], ["A", "101", "2.6%"], ["B", "99", "3.1%"]]), 31:p("시스템 등록 완료")};
   for (const flow of flows.slice(0, 1)) visitSteps(flow.steps, entry => { if (stepNotes[entry.id]) entry.html = stepNotes[entry.id]; });
-  const projectInfo = Object.fromEntries(projects.map((name, index) => [name, {purpose:["수율 95% 달성", "3월 양산 투입", "고객 클레임 재발 방지"][index], createdAt:ago(40 - index * 5), updatedAt:ago(index + 1), html:index === 0 ? p("프로젝트 노트 예시") : ""}]));
+  const projectInfo = Object.fromEntries(projects.map((name, index) => [name, {purpose:["수율 95% 달성", "3월 양산 투입", "고객 클레임 재발 방지", "신규 장비 양산 이관"][index], createdAt:ago(40 - index * 5), updatedAt:ago(index + 1), html:index === 0 ? p("프로젝트 노트 예시") : ""}]));
   const quickMemos = [
     {id:4, title:"전화 회신", body:"김책임님께 3시 이후 회신"},
     {id:3, title:"", body:"챔버 2번 온도 로그 다시 받기"},
@@ -4031,6 +4821,11 @@ function devDummyData() {
         issueItem(2, 1, "O-ring 교체", "done", {owner:"박사원", ago:7}),
         issueItem(3, 2, "알람 횟수 확인 (1주)", "done", {ago:6, html:p("교체 후 알람 0회")})
       ]},
+    {id:4, title:"챔버 3번 파티클 증가로 인한 수율 저하 — 원인 분석 및 재발 방지 대책 수립 (긴 제목 예시)", status:"issue", date:day(-1), lot:2, equipment:"챔버 3", owner:"나", createdAt:ago(1), updatedAt:ago(0, 1),
+      html:p("파티클 수 평소 대비 3배"), columns:["이슈", "개선 Item", "평가 Item"], items:[
+        issueItem(1, null, "파티클 증가", "issue"),
+        issueItem(2, 1, "챔버 세정 주기 단축", "todo", {due:2, owner:"나"})
+      ]},
     {id:3, title:"고객 클레임 — 스크래치", status:"doing", date:day(-4), lot:"", equipment:"", owner:"이선임", createdAt:ago(4), updatedAt:ago(1),
       html:"", columns:["이슈", "개선 Item", "평가 Item"], items:[
         issueItem(1, null, "스크래치 클레임", "doing"),
@@ -4039,7 +4834,7 @@ function devDummyData() {
         issueItem(4, 2, "로봇 패드 마모 확인", "issue", {owner:"박사원"})
       ]}
   ];
-  return {...JSON.parse(JSON.stringify(startingData)), items, notes, lotNotes, flows, projects:[...projects], projectInfo, quickMemos, links, nextLinkId:4, issues};
+  return {...JSON.parse(JSON.stringify(startingData)), items, notes, lotNotes, flows, projects:[...projects], projectInfo, quickMemos, links, issues};
 }
 // <<< DEV-DUMMY-DATA
 async function start() {
@@ -4060,6 +4855,7 @@ async function start() {
     if (sampleLabel) sampleLabel.lastChild.textContent = "더미 데이터 (개발용)";
   }
   if (!Array.isArray(data.lotNotes)) data.lotNotes = [];
+  const upgraded = upgradeWorkspace();
   purgeExpired();
   setInterval(purgeExpired, 60000);
   upgradeEditorDefaults();
@@ -4070,6 +4866,7 @@ async function start() {
   applySettings();
   navigate(root.dataset.startPage || (own(pages, setting("startPage")) ? setting("startPage") : "calendar"));
   startHistory();
+  if (upgraded) saveWorkspace();
   showBackupInfo();
   updateQuickBadge();
   // Desktop app: receive shortcut / tray / sticky-memo commands, then tell the app we are ready.
@@ -4187,7 +4984,7 @@ function cleanedMarkup(html, tableOnly = false) {
       }
     }
     // # LOT / ## 노트 links: keep which document they point to.
-    if (current.tagName === "SPAN" && /^(notes|lots):\d+$/.test(current.dataset.docLink || "")) {
+    if (current.tagName === "SPAN" && /^(notes|lots):[\w-]+$/.test(current.dataset.docLink || "")) {
       element.dataset.docLink = current.dataset.docLink;
       element.className = "ar-doc-link";
       element.contentEditable = "false";
@@ -4956,7 +5753,7 @@ editor.addEventListener("keydown", event => {
 }, true);
 // ---------- # → LOT 이력, ## → 노트: type it, pick from the list below, and a link is placed ----------
 // Nothing is filled in by itself: the list only shows what exists. ↓/↑ then Enter, Tab, or a click picks one.
-const docLinkKinds = {lots:{collection:"lotNotes", prefix:"#", label:"LOT", blank:"LOT ID 미입력"}, notes:{collection:"notes", prefix:"##", label:"노트", blank:"제목 없는 노트"}};
+const docLinkKinds = {lots:{collection:"lotNotes", prefix:"#", label:"LOT", blank:"LOT_ID 미입력"}, notes:{collection:"notes", prefix:"##", label:"노트", blank:"제목 없는 노트"}};
 const docLinkMenu = node("div", "ar-doc-menu");
 docLinkMenu.hidden = true;
 docLinkMenu.setAttribute("role", "listbox");
@@ -4993,7 +5790,7 @@ function updateDocLink() {
   const kind = docLinkKinds[trigger.kind];
   const query = normalized(trigger.query);
   const items = (data[kind.collection] || []).filter(note => !note.deletedAt && normalized(docTitle(trigger.kind, note)).includes(query))
-    .sort((a, b) => byUpdatedDesc(a.updatedAt, b.updatedAt)).slice(0, 8);
+    .sort((a, b) => byUpdatedDesc(editedTime(a), editedTime(b))).slice(0, 8);
   const index = docLink && docLink.kind === trigger.kind ? Math.min(docLink.index, items.length - 1) : -1;
   docLink = {...trigger, items, index};
   const head = node("p", "ar-doc-menu-head", kind.label + " 연결" + (trigger.query ? " · ‘" + trigger.query + "’" : "") + " — ↓ 후 Enter 또는 클릭");
@@ -5002,7 +5799,7 @@ function updateDocLink() {
     option.dataset.docOption = position;
     option.setAttribute("role", "option");
     option.setAttribute("aria-selected", String(position === index));
-    option.append(node("span", "ar-doc-option-name", kind.prefix + docTitle(trigger.kind, note)), node("span", "ar-doc-option-date", shortStamp(note.updatedAt)));
+    option.append(node("span", "ar-doc-option-name", kind.prefix + docTitle(trigger.kind, note)), node("span", "ar-doc-option-date", shortStamp(editedTime(note))));
     return option;
   }) : [node("p", "ar-doc-menu-empty", "일치하는 " + kind.label + "이(가) 없습니다. 그대로 쓰면 글자로 남습니다.")]));
   docLinkMenu.hidden = false;
@@ -5266,7 +6063,7 @@ function initializeFlows() {
 }
 function currentFlow() { return matches(data.flows, flowState.id); }
 function visitSteps(steps, visit, ancestors = []) {
-  for (const step of steps) {
+  for (const step of steps || []) {
     visit(step, ancestors);
     visitSteps(step.children, visit, [...ancestors, step]);
   }
@@ -5292,7 +6089,7 @@ function rootById(flow, id) { return flow.steps.find(step => step.id === id) || 
 function successors(flow, id) { return flow.steps.filter(step => step.after?.includes(id)); }
 function ensureLinks(flow) {
   if (!flow || !Array.isArray(flow.steps)) return;
-  const before = flowSignature(flow);
+  const stepsBefore = new Map(flow.steps.map(step => [step, recordSignature("steps", step)]));
   const ids = new Set(flow.steps.map(step => step.id));
   flow.steps.forEach((step, index) => {
     if (!Array.isArray(step.after)) step.after = index ? [flow.steps[index - 1].id] : [];
@@ -5302,8 +6099,10 @@ function ensureLinks(flow) {
     }
   });
   // Filling in the links is not an edit: keep the plan's "last modified" time.
-  const after = flowSignature(flow);
-  if (after !== before && flowSignatures.get(flow.id) === before) flowSignatures.set(flow.id, after);
+  for (const [step, old] of stepsBefore) {
+    const key = recordKey("steps", step.id, flow.id);
+    if (recordSignatures.get(key) === old) recordSignatures.set(key, recordSignature("steps", step));
+  }
 }
 // True when `step` already waits (directly or further back) for `target`.
 function waitsFor(flow, step, target, seen = new Set()) {
@@ -5336,6 +6135,59 @@ function stepColumns(flow) {
   const columns = [];
   for (const step of flow.steps) (columns[level(step)] ??= []).push(step);
   return columns.filter(Boolean);
+}
+// Like the issue map: the steps right after a step are its followers. A step that waits for several
+// steps follows the one furthest right (then the first); its other lines are still drawn.
+function stepFollowers(flow, columnOf) {
+  const byId = new Map(flow.steps.map(step => [step.id, step]));
+  const next = new Map(), under = new Set();
+  for (const step of flow.steps) {
+    let best = null;
+    for (const id of step.after || []) {
+      if (!byId.has(id) || !(columnOf.get(id) < columnOf.get(step.id))) continue;
+      if (best === null || columnOf.get(id) > columnOf.get(best)) best = id;
+    }
+    if (best === null) continue;
+    if (!next.has(best)) next.set(best, []);
+    next.get(best).push(step);
+    under.add(step.id);
+  }
+  return {next, under};
+}
+// Card sizes and spacing, the same as the issue map.
+const FLOW_CARD = 196, FLOW_GAP = 64, FLOW_ROW_GAP = 12, FLOW_ANCHOR = 26;
+// Places the steps: a step sits on the top line of its first follower; the next follower starts right
+// under the one before it (and everything that follows it), so rows never leave a gap.
+function placeFlowLanes() {
+  const graph = flowChart.querySelector(".ar-flow-graph");
+  const layout = graph?.flowLayout;
+  if (!layout || !graph.getClientRects().length) return;
+  const {flow, columnOf, lanes} = layout;
+  const zoom = appZoom();
+  const {next, under} = stepFollowers(flow, columnOf);
+  const top = new Map();
+  const height = id => lanes.get(id).getBoundingClientRect().height / zoom;
+  const place = (step, y) => {
+    top.set(step.id, y);
+    let bottom = y + height(step.id), childY = y;
+    for (const child of next.get(step.id) || []) {
+      if (top.has(child.id)) continue;
+      const end = place(child, childY);
+      bottom = Math.max(bottom, end);
+      childY = end + FLOW_ROW_GAP;
+    }
+    return bottom;
+  };
+  let y = 0;
+  for (const step of flow.steps) if (!under.has(step.id) && !top.has(step.id)) y = place(step, y) + FLOW_ROW_GAP;
+  for (const step of flow.steps) if (!top.has(step.id)) y = place(step, y) + FLOW_ROW_GAP;
+  for (const [id, lane] of lanes) {
+    lane.style.left = 2 + columnOf.get(id) * (FLOW_CARD + FLOW_GAP) + "px";
+    lane.style.top = 2 + top.get(id) + "px";
+  }
+  const columns = Math.max(0, ...columnOf.values()) + 1;
+  graph.style.width = columns * (FLOW_CARD + FLOW_GAP) - FLOW_GAP + 14 + "px";
+  graph.style.height = Math.ceil(Math.max(0, y - FLOW_ROW_GAP)) + 8 + "px";
 }
 // Steps nothing waits for (the current ends of the plan).
 function endSteps(flow, except = null) {
@@ -5424,10 +6276,10 @@ flowState.selected = new Set();
 function isStepSelected(id) { return flowState.selected.size ? flowState.selected.has(id) : id === flowState.step; }
 function paintStepSelection() {
   for (const control of flowChart.querySelectorAll("[data-flow-step]"))
-    control.setAttribute("aria-pressed", String(isStepSelected(Number(control.dataset.flowStep))));
+    control.setAttribute("aria-pressed", String(isStepSelected(control.dataset.flowStep)));
 }
 function selectFlowStep(id, mode = "single") {
-  const order = [...flowChart.querySelectorAll("[data-flow-step]")].map(control => Number(control.dataset.flowStep));
+  const order = [...flowChart.querySelectorAll("[data-flow-step]")].map(control => control.dataset.flowStep);
   if (mode === "toggle") {
     if (!flowState.selected.size && flowState.step !== null) flowState.selected.add(flowState.step);
     if (flowState.selected.has(id) && flowState.selected.size > 1) flowState.selected.delete(id);
@@ -5463,7 +6315,8 @@ function stepCard(step, main) {
   const dates = stepDateText(step);
   control.append(node("span", "ar-flow-label", step.title), node("span", "ar-flow-state", stepStatuses[step.status] + (dates ? " · " + dates : "")));
   control.dataset.status = step.status;
-  control.title = "가운데에 놓으면 하위 단계로 이동 · 가장자리에 놓으면 순서 변경 · 더블클릭으로 편집" +
+  control.title = (main ? "Tab 다음 단계 · Enter 같은 열 단계" : "Tab 하위 단계 · Enter 아래 단계") + " · F2 이름 바꾸기 · 더블클릭으로 편집\n" +
+    "끌어 놓기: 가운데 = 하위 단계" + (main ? " · 왼쪽·오른쪽 = 앞·뒤 · 위·아래 가장자리 = 병렬(위·아래)" : " · 위·아래 가장자리 = 순서") +
     (main ? " · 오른쪽 점을 끌어 다른 단계에 놓으면 연결" : "");
   control.draggable = true;
   const grip = node("span", "ar-flow-grip", "⠿");
@@ -5601,15 +6454,16 @@ function flowPreview() {
     const graph = node("div", "ar-flow-graph");
     const svg = document.createElementNS(SVG_NS, "svg");
     svg.classList.add("ar-flow-links");
-    svg.innerHTML = '<defs><marker id="ar-flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9z" class="ar-flow-arrow-head"/></marker>' +
-      '<marker id="ar-flow-arrow-done" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9z" class="ar-flow-arrow-head-done"/></marker>' +
-      '<marker id="ar-flow-arrow-selected" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9z" class="ar-flow-arrow-head-selected"/></marker></defs>';
     graph.append(svg);
-    for (const column of stepColumns(flow)) {
-      const col = node("div", "ar-flow-col");
+    const columns = stepColumns(flow), columnOf = new Map();
+    columns.forEach((column, index) => column.forEach(step => columnOf.set(step.id, index)));
+    const lanes = new Map();
+    graph.flowLayout = {flow, columnOf, lanes};
+    for (const column of columns) {
       for (const step of column) {
         const lane = node("div", "ar-flow-lane");
         lane.dataset.rootStep = step.id;
+        lanes.set(step.id, lane);
         lane.append(stepCard(step, true));
         if (flow.steps.length > 1 && !step.after.length && !successors(flow, step.id).length) {
           lane.classList.add("ar-flow-floating");
@@ -5617,12 +6471,12 @@ function flowPreview() {
         }
         const tree = stepTree(step);
         if (tree) lane.append(tree);
-        col.append(lane);
+        graph.append(lane);
       }
-      graph.append(col);
     }
     if (flowState.link && !rootById(flow, flowState.link.to)?.after?.includes(flowState.link.from)) flowState.link = null;
     flowChart.replaceChildren(graph);
+    placeFlowLanes();
     flowResize.observe(graph);
     drawFlowLinks();
   } else {
@@ -5636,7 +6490,15 @@ function cardPoint(graph, box, zoom, id, side) {
   const card = graph.querySelector('[data-root-step="' + id + '"] > .ar-step-group > .ar-flow-main');
   if (!card) return null;
   const rect = card.getBoundingClientRect();
-  return {x:((side === "out" ? rect.right : rect.left) - box.left) / zoom, y:(rect.top + rect.height / 2 - box.top) / zoom};
+  return {x:((side === "out" ? rect.right : rect.left) - box.left) / zoom, y:(rect.top - box.top) / zoom + FLOW_ANCHOR};
+}
+// Out of the card's right side, down (or up) halfway to the next column, then into the next card.
+function elbow(from, to) {
+  const drop = to.y - from.y;
+  if (Math.abs(drop) < 1) return "M" + from.x + " " + from.y + " H" + to.x;
+  const trunk = to.x > from.x + 24 ? from.x + Math.min(FLOW_GAP / 2, (to.x - from.x) / 2) : from.x + 12;
+  const bend = Math.min(6, Math.abs(drop) / 2) * Math.sign(drop);
+  return "M" + from.x + " " + from.y + " H" + trunk + " V" + (to.y - bend) + " Q" + trunk + " " + to.y + " " + (trunk + Math.abs(bend)) + " " + to.y + " H" + to.x;
 }
 function curve(from, to) {
   const bend = Math.max(18, Math.abs(to.x - from.x) / 2);
@@ -5654,8 +6516,7 @@ function drawFlowLinks() {
   for (const step of flow.steps) for (const id of step.after || []) {
     const from = cardPoint(graph, box, zoom, id, "out"), to = cardPoint(graph, box, zoom, step.id, "in");
     if (!from || !to) continue;
-    to.x -= 2;
-    const d = curve(from, to);
+    const d = elbow(from, to);
     const link = document.createElementNS(SVG_NS, "g");
     link.dataset.linkFrom = id;
     link.dataset.linkTo = step.id;
@@ -5666,7 +6527,6 @@ function drawFlowLinks() {
     line.setAttribute("d", d);
     const done = rootById(flow, id)?.status === "done";
     line.setAttribute("class", "ar-flow-link" + (done ? " ar-flow-link-done" : ""));
-    line.setAttribute("marker-end", done ? "url(#ar-flow-arrow-done)" : "url(#ar-flow-arrow)");
     const tip = document.createElementNS(SVG_NS, "title");
     tip.textContent = (rootById(flow, id)?.title || "") + " → " + step.title + " (클릭 후 Delete 또는 우클릭: 연결 끊기)";
     link.append(tip, hit, line);
@@ -5676,20 +6536,17 @@ function drawFlowLinks() {
 }
 flowChart.addEventListener("click", event => {
   const link = event.target.closest?.("g[data-link-to]");
-  flowState.link = link ? {from:Number(link.dataset.linkFrom), to:Number(link.dataset.linkTo)} : null;
+  flowState.link = link ? {from:link.dataset.linkFrom, to:link.dataset.linkTo} : null;
   paintSelectedLink();
   if (link) announce("연결을 선택했습니다. Delete를 누르면 연결을 끊습니다.");
 }, true);
 function paintSelectedLink() {
   for (const link of flowChart.querySelectorAll("g[data-link-to]")) {
-    const on = Boolean(flowState.link) && Number(link.dataset.linkFrom) === flowState.link.from && Number(link.dataset.linkTo) === flowState.link.to;
+    const on = Boolean(flowState.link) && link.dataset.linkFrom === flowState.link.from && link.dataset.linkTo === flowState.link.to;
     link.classList.toggle("ar-flow-link-selected", on);
-    const line = link.querySelector(".ar-flow-link");
-    line.dataset.marker ??= line.getAttribute("marker-end");
-    line.setAttribute("marker-end", on ? "url(#ar-flow-arrow-selected)" : line.dataset.marker);
   }
 }
-const flowResize = new ResizeObserver(() => drawFlowLinks());
+const flowResize = new ResizeObserver(() => { placeFlowLanes(); drawFlowLinks(); });
 flowResize.observe(flowChart);
 // Dragging a card's dot onto another step connects them.
 let linkDrag = null;
@@ -5704,7 +6561,7 @@ function endLinkDrag(event) {
   linkDrag = null;
   if (event.type !== "pointerup") return;
   const lane = document.elementFromPoint(event.clientX, event.clientY)?.closest?.("[data-root-step]");
-  if (lane && flowChart.contains(lane)) connectSteps(from, Number(lane.dataset.rootStep));
+  if (lane && flowChart.contains(lane)) connectSteps(from, lane.dataset.rootStep);
 }
 function moveLinkDrag(event) {
   if (!linkDrag) return;
@@ -5715,7 +6572,7 @@ function moveLinkDrag(event) {
   if (!from) return;
   linkDrag.line.setAttribute("d", curve(from, {x:(event.clientX - box.left) / zoom, y:(event.clientY - box.top) / zoom}));
   const lane = document.elementFromPoint(event.clientX, event.clientY)?.closest?.("[data-root-step]");
-  const card = lane && Number(lane.dataset.rootStep) !== linkDrag.from ? lane.querySelector(":scope > .ar-step-group > .ar-flow-main") : null;
+  const card = lane && lane.dataset.rootStep !== linkDrag.from ? lane.querySelector(":scope > .ar-step-group > .ar-flow-main") : null;
   const previous = flowChart.querySelector("[data-link-target]");
   if (previous !== card) { previous?.removeAttribute("data-link-target"); card?.setAttribute("data-link-target", ""); }
 }
@@ -5727,9 +6584,8 @@ flowChart.addEventListener("pointerdown", event => {
   const svg = flowChart.querySelector(".ar-flow-links");
   const line = document.createElementNS(SVG_NS, "path");
   line.setAttribute("class", "ar-flow-link ar-flow-link-draft");
-  line.setAttribute("marker-end", "url(#ar-flow-arrow)");
   svg.append(line);
-  linkDrag = {from:Number(dot.dataset.linkFrom), line};
+  linkDrag = {from:dot.dataset.linkFrom, line};
   moveLinkDrag(event);
   document.addEventListener("pointermove", moveLinkDrag);
   document.addEventListener("pointerup", endLinkDrag);
@@ -5883,7 +6739,7 @@ flowChart.addEventListener("pointerdown", event => {
   const bar = event.target.closest?.("[data-gantt-step]");
   if (!bar || event.button !== 0) return;
   const mode = event.target.closest(".ar-gantt-handle-start") ? "start" : event.target.closest(".ar-gantt-handle-end") ? "end" : "move";
-  ganttDrag = {bar, mode, x:event.clientX, left:bar.offsetLeft, width:bar.offsetWidth, days:0, id:Number(bar.dataset.ganttStep)};
+  ganttDrag = {bar, mode, x:event.clientX, left:bar.offsetLeft, width:bar.offsetWidth, days:0, id:bar.dataset.ganttStep};
   bar.setPointerCapture(event.pointerId);
 });
 flowChart.addEventListener("pointermove", event => {
@@ -5929,7 +6785,7 @@ function byUpdatedDesc(a, b) {
 }
 function projectFlows(key = state.project) {
   const flows = data.flows.filter(flow => projectKey(flow.project) === key)
-    .sort((a, b) => byUpdatedDesc(a.updatedAt, b.updatedAt) || b.id - a.id);
+    .sort((a, b) => byUpdatedDesc(a.updatedAt, b.updatedAt) || byUpdatedDesc(a.createdAt, b.createdAt));
   return applyOrder(flows, data.planOrder?.[key], flow => flow.id);
 }
 // ---------- Custom order (drag rows in the project list, or right-click → 위로 / 아래로) ----------
@@ -5968,7 +6824,7 @@ function neighbourMove(list, item, delta) {
 }
 function projectCreated(key) { return key === NO_PROJECT ? "" : data.projectInfo?.[key]?.createdAt || ""; }
 function projectUpdated(key) {
-  const stamps = [key === NO_PROJECT ? "" : data.projectInfo?.[key]?.updatedAt, ...projectFlows(key).map(flow => flow.updatedAt)];
+  const stamps = [key === NO_PROJECT ? "" : editedTime(data.projectInfo?.[key]), ...projectFlows(key).map(flow => flow.updatedAt)];
   return stamps.filter(Boolean).sort(byUpdatedDesc)[0] || "";
 }
 const stampFormat = new Intl.DateTimeFormat("ko-KR", {timeZone:"Asia/Seoul", year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit", hour12:false});
@@ -6072,6 +6928,7 @@ function projectListPreview() {
       nameWrap.append(toggle);
     } else nameWrap.append(node("span", "ar-project-toggle-space"));
     const link = button("ar-project-open", projectLabel(key));
+    link.title = projectLabel(key);
     link.dataset.projectOpen = key;
     nameWrap.append(link);
     if (data.projectInfo?.[key]?.hidden) nameWrap.append(node("span", "ar-hidden-tag", "숨김"));
@@ -6127,7 +6984,7 @@ projectList.addEventListener("dragstart", event => {
   const row = event.target.closest?.("tr[draggable]");
   if (!row) return;
   rowDrag = row.dataset.planRow !== undefined
-    ? {kind:"plan", id:Number(row.dataset.planRow), project:row.dataset.planProject}
+    ? {kind:"plan", id:row.dataset.planRow, project:row.dataset.planProject}
     : {kind:"project", key:row.dataset.projectRow};
   row.dataset.dragging = "";
   event.dataTransfer.effectAllowed = "move";
@@ -6137,7 +6994,7 @@ function rowDropTarget(event) {
   const row = event.target.closest?.("tbody tr");
   if (!rowDrag || !row) return null;
   if (rowDrag.kind === "project" ? row.dataset.projectRow === undefined || row.dataset.projectRow === rowDrag.key
-      : row.dataset.planRow === undefined || row.dataset.planProject !== rowDrag.project || Number(row.dataset.planRow) === rowDrag.id) return null;
+      : row.dataset.planRow === undefined || row.dataset.planProject !== rowDrag.project || row.dataset.planRow === rowDrag.id) return null;
   const box = row.getBoundingClientRect();
   return {row, after:event.clientY > box.top + box.height / 2};
 }
@@ -6168,7 +7025,7 @@ projectList.addEventListener("drop", event => {
   if (!target || !drag) return;
   event.preventDefault();
   if (drag.kind === "project") moveProject(drag.key, target.row.dataset.projectRow, target.after);
-  else movePlan(drag.project, drag.id, Number(target.row.dataset.planRow), target.after);
+  else movePlan(drag.project, drag.id, target.row.dataset.planRow, target.after);
 });
 projectList.addEventListener("dragend", () => {
   markRowDrop(null);
@@ -6330,6 +7187,7 @@ function renameProject(from, to) {
   if (data.projectInfo?.[from]) {
     data.projectInfo[to] = data.projectInfo[from];
     delete data.projectInfo[from];
+    data.projectInfo[to].editedAt = new Date().toISOString();
   }
 }
 element("project-form").addEventListener("submit", event => {
@@ -6348,7 +7206,7 @@ element("project-form").addEventListener("submit", event => {
   else if (!data.projects.includes(name)) data.projects.push(name);
   const stamp = new Date().toISOString();
   const info = data.projectInfo?.[name] || {};
-  data.projectInfo = {...(data.projectInfo || {}), [name]:{...info, purpose, createdAt:info.createdAt || stamp, updatedAt:stamp}};
+  data.projectInfo = {...(data.projectInfo || {}), [name]:{...info, purpose, createdAt:info.createdAt || stamp, updatedAt:stamp, editedAt:stamp}};
   const edited = Boolean(projectEditKey);
   projectEditKey = null;
   element("project-dialog").close();
@@ -6365,7 +7223,7 @@ function showSelectedRows(container, selected) {
 }
 function openListRow(row) {
   if (row.dataset.planRow !== undefined) {
-    flowState.id = Number(row.dataset.planRow);
+    flowState.id = row.dataset.planRow;
     flowState.step = currentFlow()?.steps[0]?.id ?? null;
     openProject(row.dataset.planProject, "flow");
   } else openProject(row.dataset.projectRow, "flow");
@@ -6416,7 +7274,7 @@ element("project-list").addEventListener("contextmenu", event => {
   selectedProjectRow = rowId(row);
   showSelectedRows(element("project-list"), selectedProjectRow);
   if (row.dataset.planRow !== undefined) {
-    const flow = matches(data.flows, Number(row.dataset.planRow));
+    const flow = matches(data.flows, row.dataset.planRow);
     if (!flow) return;
     const key = row.dataset.planProject;
     const ids = projectFlows(key).map(entry => entry.id);
@@ -6471,7 +7329,7 @@ element("flow-form").addEventListener("submit", event => {
   const edited = matches(data.flows, flowState.editFlow);
   if (edited) Object.assign(edited, {title, project, purpose});
   else {
-    const flow = {id:nextId(data.flows), title, project, purpose, steps:[]};
+    const flow = {id:newId(), title, project, purpose, steps:[]};
     data.flows.push(flow);
     flowState.id = flow.id;
     flowState.step = null;
@@ -6519,9 +7377,7 @@ element("step-form").addEventListener("submit", event => {
     Object.assign(existing.step, {title, status, start, due});
   } else {
     if (mode !== "root" && !existing) return;
-    let latestId = 0;
-    visitSteps(flow.steps, step => { latestId = Math.max(latestId, step.id); });
-    const step = {id:latestId + 1, title, memo, status, start, due, children:[]};
+    const step = {id:newId(), title, memo, status, start, due, children:[]};
     ensureLinks(flow);
     if (mode === "before" || mode === "after" || mode === "parallel") {
       existing.siblings.splice(existing.index + (mode === "before" ? 0 : 1), 0, step);
@@ -6583,28 +7439,29 @@ function dragDestination(event) {
   const lane = event.target.closest("[data-root-step]");
   const card = event.target.closest("[data-flow-step]");
   const gap = event.target.closest("[data-root-gap]");
-  const id = Number(gap?.dataset.rootGap ?? card?.dataset.flowStep ??
-    (!stepDrag.entry.ancestors.length ? lane?.dataset.rootStep : undefined));
-  if (!Number.isFinite(id)) return null;
+  const id = gap?.dataset.rootGap ?? card?.dataset.flowStep ??
+    (!stepDrag.entry.ancestors.length ? lane?.dataset.rootStep : undefined);
+  if (!id) return null;
   const target = findStep(currentFlow().steps, id);
   const source = stepDrag.entry.step;
   if (!target || target.step === source || target.ancestors.includes(source)) return null;
   if (gap) return {marker:gap, target, side:"on"};
   const rootTarget = !target.ancestors.length;
   const rectangle = (card || lane).getBoundingClientRect();
-  // Lower part of a top-level card: run alongside it (병렬 단계).
+  // Upper / lower part of a top-level card: run alongside it (병렬 단계), above or below it.
+  if (rootTarget && card && (event.clientY - rectangle.top) / rectangle.height < .28) return {marker:card, target, side:"above"};
   if (rootTarget && card && (event.clientY - rectangle.top) / rectangle.height > .72) return {marker:card, target, side:"parallel"};
   const position = rootTarget ? (event.clientX - rectangle.left) / rectangle.width :
     (event.clientY - rectangle.top) / rectangle.height;
   if (card && position > .25 && position < .75) return {marker:card, target, side:"child"};
-  return {marker:rootTarget ? lane : card, target, side:position >= .5 ? "after" : "before"};
+  return {marker:card || lane.querySelector(":scope > .ar-step-group > .ar-flow-main"), target, side:position >= .5 ? "after" : "before"};
 }
 flowChart.addEventListener("dragstart", event => {
   const control = event.target.closest("[data-flow-step]");
   if (linkDrag || event.target.closest?.(".ar-flow-link-dot")) { event.preventDefault(); return; }
   if (!control || !event.dataTransfer) return;
   const flow = currentFlow();
-  const id = Number(control.dataset.flowStep);
+  const id = control.dataset.flowStep;
   const entry = flow && findStep(flow.steps, id);
   if (!entry || (!entry.ancestors.length && flow.steps.length < 2)) {
     event.preventDefault();
@@ -6644,12 +7501,12 @@ flowChart.addEventListener("drop", event => {
   const makeChild = side === "child";
   const step = entry.step;
   if (!makeChild && !target.ancestors.length && side !== "on") {
-    // side: before / after / parallel
-    // Onto a top-level step's edge: take it out of the chain, then put it before / after that step.
+    // side: before / after / parallel (below) / above (parallel, above)
+    // Onto a top-level step's edge: take it out of the chain, then put it before / after / beside that step.
     if (!entry.ancestors.length) unlinkStep(flow, step);
     entry.siblings.splice(entry.index, 1);
-    flow.steps.splice(flow.steps.indexOf(target.step) + Number(side !== "before"), 0, step);
-    linkStep(flow, step, target.step, side);
+    flow.steps.splice(flow.steps.indexOf(target.step) + Number(side !== "before" && side !== "above"), 0, step);
+    linkStep(flow, step, target.step, side === "above" ? "parallel" : side);
   } else {
     const siblings = makeChild ? target.step.children : target.siblings;
     const sameGroup = entry.siblings === siblings;
@@ -6665,14 +7522,14 @@ flowChart.addEventListener("drop", event => {
   flowPreview();
   revealStep(step.id);
   saveWorkspace();
-  announce(side === "parallel" ? step.title + " 단계를 " + target.step.title + " 단계와 병렬로 놓았습니다." :
+  announce(side === "parallel" || side === "above" ? step.title + " 단계를 " + target.step.title + " 단계와 병렬로 " + (side === "above" ? "위에 " : "") + "놓았습니다." :
     makeChild ? step.title + " 단계를 " + target.step.title + " 아래로 옮겼습니다." :
     step.title + " 단계 순서를 바꿨습니다.");
 });
 flowChart.addEventListener("dblclick", event => {
   const control = event.target.closest("[data-flow-step]");
   if (!control) return;
-  selectFlowStep(Number(control.dataset.flowStep));
+  selectFlowStep(control.dataset.flowStep);
   openStepForm("edit");
 });
 function toggleBranch(id) {
@@ -6755,11 +7612,9 @@ function pasteSteps(where) {
       entry.siblings.splice(entry.index, 1);
       steps.push(entry.step);
     }
-    // Moving into another plan: give the steps ids that are free there.
-    if (source !== flow) steps = renumberSteps(flow, steps);
     stepClipboard = null;
   } else {
-    steps = renumberSteps(flow, JSON.parse(JSON.stringify(stepClipboard.steps)));
+    steps = renumberSteps(JSON.parse(JSON.stringify(stepClipboard.steps)));
   }
   if (!steps.length) return;
   ensureLinks(flow);
@@ -6789,10 +7644,13 @@ function pasteSteps(where) {
   saveWorkspace();
   announce("단계 " + steps.length + "개를 붙여넣었습니다.");
 }
-function renumberSteps(flow, steps) {
-  let latest = 0;
-  visitSteps(flow.steps, step => { latest = Math.max(latest, step.id); });
-  visitSteps(steps, step => { step.id = ++latest; });
+// Copies are new records: new ids and times (cut steps keep both: ids never repeat, so they are free in any plan).
+function renumberSteps(steps) {
+  visitSteps(steps, step => {
+    step.id = newId();
+    delete step.createdAt;
+    delete step.updatedAt;
+  });
   return steps;
 }
 function askPaste(anchorElement) {
@@ -6808,10 +7666,85 @@ function askPaste(anchorElement) {
     ["하위 단계로 붙여넣기", () => pasteSteps("child")]
   ], "붙여넣을 위치");
 }
-// Keyboard on the plan: Delete, Ctrl+C / X / V (not while typing in a field).
+// Keyboard on the plan, like the issue map:
+//   Tab   = 다음 단계 (a top-level step: a new step to the right; a sub-step: a new 하위 단계)
+//   Enter = 같은 열 단계 (a top-level step: a parallel step below it; a sub-step: the next sub-step)
+//   F2    = type the name on the card
+function addFlowStep(kind) {
+  const flow = currentFlow(), entry = currentStep();
+  if (!flow || !entry) return;
+  ensureLinks(flow);
+  const step = {id:newId(), title:"", memo:"", status:"todo", start:"", due:"", children:[]};
+  if (!entry.ancestors.length) {
+    if (kind === "next") { step.after = [entry.step.id]; flow.steps.push(step); }
+    else { step.after = [...(entry.step.after || [])]; flow.steps.splice(flow.steps.indexOf(entry.step) + 1, 0, step); }
+  } else if (kind === "next") {
+    entry.step.children.push(step);
+    flowState.folded.delete(branchKey(entry.step.id));
+  } else entry.siblings.splice(entry.index + 1, 0, step);
+  flowState.step = step.id;
+  flowState.selected = new Set();
+  flowPreview();
+  saveWorkspace();
+  renameFlowStep(step.id, true);
+}
+// Type the name on the card. Enter = done, Tab = done + 다음 단계, Esc = done.
+function renameFlowStep(id, fresh = false) {
+  const control = visibleStep(id);
+  const entry = findStep(currentFlow()?.steps || [], id);
+  if (!control || !entry) return;
+  const group = control.parentElement;
+  const input = document.createElement("input");
+  input.className = "ar-flow-rename";
+  input.maxLength = 80;
+  input.value = entry.step.title;
+  input.placeholder = "단계 이름";
+  input.setAttribute("aria-label", "단계 이름");
+  input.style.width = control.offsetWidth + "px";
+  group.append(input);
+  input.focus();
+  input.select();
+  let done = false;
+  const finish = next => {
+    if (done) return;
+    done = true;
+    const live = findStep(currentFlow()?.steps || [], id);
+    const text = input.value.replace(/\s+/g, " ").trim();
+    input.remove();
+    if (live && (text || fresh) && live.step.title !== (text || "새 단계")) {
+      live.step.title = text || "새 단계";
+      saveWorkspace();
+    }
+    flowPreview();
+    revealStep(id);
+    if (next) addFlowStep(next);
+  };
+  input.addEventListener("keydown", event => {
+    event.stopPropagation();
+    if (event.isComposing || event.keyCode === 229) {
+      if (event.key === "Enter" || event.key === "Tab") {
+        event.preventDefault();
+        const next = event.key === "Tab" && !event.shiftKey ? "next" : null;
+        input.addEventListener("compositionend", () => setTimeout(() => finish(next), 0), {once:true});
+      }
+      return;
+    }
+    if (event.key === "Enter" || event.key === "Escape") { event.preventDefault(); finish(null); }
+    else if (event.key === "Tab") { event.preventDefault(); finish(event.shiftKey ? null : "next"); }
+  });
+  input.addEventListener("blur", () => setTimeout(() => finish(null), 0), {once:true});
+}
+// Keyboard on the plan: Tab / Enter / F2 (above), Delete, Ctrl+C / X / V (not while typing in a field).
 document.addEventListener("keydown", event => {
   if (state.page !== "projects" || flowState.view !== "flow" || root.querySelector("dialog[open]")) return;
   if (editableTarget(event.target) || event.target.closest?.("select")) return;
+  if (["Tab", "Enter", "F2"].includes(event.key) && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey &&
+      flowState.chartMode !== "timeline" && (flowChart.contains(event.target) || event.target === document.body) && currentStep()) {
+    event.preventDefault();
+    if (event.key === "F2") renameFlowStep(flowState.step);
+    else addFlowStep(event.key === "Tab" ? "next" : "same");
+    return;
+  }
   if (event.key === "Delete" && !event.ctrlKey && !event.altKey) {
     // A clicked arrow is removed straight away (Ctrl+Z brings it back).
     if (flowState.link) {
@@ -6849,14 +7782,14 @@ document.addEventListener("keydown", event => {
     const id = String(selectedNoteRows[page] || "").replace(/^n:/, "");
     const note = id && matches(notesFor(), id);
     if (note && !note.deletedAt) run = () => updateDocument(note, "trash");
-  } else if (page === "items" && selectedItem.id !== null) {
+  } else if (page === "items" && state.itemView === "list" && selectedItem.id !== null) {
     const item = matches(data.items, selectedItem.id);
     if (item) run = () => {
       state.item = item.id;
       state.occurrence = selectedItem.date || item.date;
       openItemDelete();
     };
-  } else if ((page === "board" || (page === "projects" && flowState.view === "board")) && selectedBoardItem !== null) {
+  } else if (((page === "items" && state.itemView !== "list") || (page === "projects" && flowState.view === "board")) && selectedBoardItem !== null) {
     const item = matches(data.items, selectedBoardItem);
     if (item) run = () => {
       state.item = item.id;
@@ -6866,7 +7799,7 @@ document.addEventListener("keydown", event => {
   } else if (page === "projects" && flowState.view === "list" && selectedProjectRow) {
     const [kind, value] = [selectedProjectRow.slice(0, 2), selectedProjectRow.slice(2)];
     if (kind === "f:") {
-      const flow = matches(data.flows, Number(value));
+      const flow = matches(data.flows, value);
       if (flow) run = () => deleteFlow(flow);
     } else if (kind === "p:" && value !== NO_PROJECT && allProjectKeys().includes(value)) run = () => deleteProject(value);
   }
@@ -6896,7 +7829,7 @@ function stepToItem(kind) {
   element("form-title").textContent = kind === "task" ? "할 일로 추가 · " + flow.title : "일정에 추가 · " + flow.title;
 }
 element("flow-picker").addEventListener("change", event => {
-  flowState.id = Number(event.target.value);
+  flowState.id = event.target.value || null;
   flowState.step = currentFlow()?.steps[0]?.id ?? null;
   clearHighlight();
   flowPreview();
@@ -6924,9 +7857,9 @@ root.querySelector('[data-panel="projects"]').addEventListener("click", event =>
   } else if (action === "edit-project") {
     openProjectForm(state.project);
   } else if (flowStep) {
-    selectFlowStep(Number(flowStep), event.shiftKey ? "range" : event.ctrlKey || event.metaKey ? "toggle" : "single");
+    selectFlowStep(flowStep, event.shiftKey ? "range" : event.ctrlKey || event.metaKey ? "toggle" : "single");
   } else if (flowFold) {
-    toggleBranch(Number(flowFold));
+    toggleBranch(flowFold);
   } else {
     const actions = {
       "edit-flow":() => openFlowForm(true),
@@ -6955,7 +7888,7 @@ function addFlowSearchResults(add) {
   }
 }
 function openFlowResult(type, id) {
-  const [flowId, stepId] = String(id).split(":").map(Number);
+  const [flowId, stepId] = String(id).split(":");
   flowState.view = "flow";
   flowState.id = flowId;
   const flow = currentFlow();
@@ -7535,6 +8468,7 @@ const docFilters = {notes:"all", lots:"all"};
 const retention = 30 * 86400000;
 function visibleDocument(note) {
   const filter = docFilters[state.page];
+  if (state.page === "lots" && lotOwnerFilter.trim() && !lotOwnerMatches(note)) return false;
   return !note.deletedAt && (filter === "all" || (filter === "marked" ? note.favorite || note.important : note[filter]));
 }
 async function updateDocument(note, action) {
@@ -7576,7 +8510,7 @@ function addQuickMemo(memo) {
   if (!title && !body) return null;
   const memos = quickMemos();
   const now = new Date().toISOString();
-  const entry = {id:nextId(memos), title, body, createdAt:now, updatedAt:now};
+  const entry = {id:newId(), title, body, createdAt:now, updatedAt:now};
   memos.unshift(entry);
   saveWorkspace();
   updateQuickBadge();
@@ -7662,7 +8596,7 @@ function quickMemoToNote(id) {
   }
   const notes = data.notes;
   const now = new Date().toISOString();
-  const note = {id:nextId(notes), title:memo.title || memo.body.split("\n")[0].slice(0, 90), html:holder.innerHTML, createdAt:memo.createdAt || now, updatedAt:now};
+  const note = {id:newId(), title:memo.title || memo.body.split("\n")[0].slice(0, 90), html:holder.innerHTML, createdAt:memo.createdAt || now, updatedAt:now, editedAt:now};
   notes.unshift(note);
   quickMemos().splice(quickMemos().indexOf(memo), 1);
   updateQuickBadge();
@@ -7688,7 +8622,7 @@ function convertQuickMemo(id, kind) {
 element("quick-list").addEventListener("click", async event => {
   const card = event.target.closest("[data-quick]");
   if (!card) return;
-  const id = Number(card.dataset.quick);
+  const id = card.dataset.quick;
   // Clicking the card itself opens the memo editor; the buttons move or delete it.
   const action = event.target.closest("[data-quick-action]")?.dataset.quickAction || "edit";
   if (action === "edit") openQuickForm(id);
@@ -7740,7 +8674,7 @@ function issueColumns(issue) {
   while (columns.length < depth + 1) columns.push("항목 " + (columns.length + 1));
   return columns;
 }
-function issueUpdated(issue) { return [issue.updatedAt, ...issue.items.map(item => item.updatedAt)].filter(Boolean).sort(byUpdatedDesc)[0] || ""; }
+function issueUpdated(issue) { return [editedTime(issue), ...issue.items.map(item => item.updatedAt)].filter(Boolean).sort(byUpdatedDesc)[0] || ""; }
 function issueActionCount(issue) {
   const count = {total:0, done:0, doing:0, issue:0};
   for (const {item, depth} of issueRows(issue)) if (depth > 0) { count.total++; if (item.status in count && item.status !== "total") count[item.status]++; }
@@ -7748,7 +8682,7 @@ function issueActionCount(issue) {
 }
 function changedIssue(issue, item = null) {
   const now = new Date().toISOString();
-  issue.updatedAt = now;
+  issue.editedAt = now;
   if (item) item.updatedAt = now;
   issue.columns = issueColumns(issue);
   saveWorkspace();
@@ -7777,7 +8711,7 @@ function issuesPreview() {
 }
 function openIssue(id, tab = issueState.tab) {
   issueState.view = "detail";
-  issueState.id = Number(id);
+  issueState.id = id == null ? null : String(id);
   issueState.tab = tab;
   const issue = currentIssue();
   if (!issueItem()) issueState.item = issue ? issueRows(issue)[0]?.item.id ?? null : null;
@@ -7786,11 +8720,12 @@ function openIssue(id, tab = issueState.tab) {
 function newIssue() {
   const now = new Date().toISOString();
   data.issues = issues();
-  const issue = {id:nextId(data.issues), title:"새 이슈", status:"issue", date:seoulDateFormat.format(new Date()), lot:"", equipment:"", owner:"", html:"",
-    columns:[...ISSUE_COLUMNS], items:[{id:1, parent:null, title:"새 이슈", status:"issue", due:"", owner:"", createdAt:now, updatedAt:now}], createdAt:now, updatedAt:now};
+  const first = newId();
+  const issue = {id:newId(), title:"새 이슈", status:"issue", date:seoulDateFormat.format(new Date()), lot:"", equipment:"", owner:"", html:"",
+    columns:[...ISSUE_COLUMNS], items:[{id:first, parent:null, title:"새 이슈", status:"issue", due:"", owner:"", createdAt:now, updatedAt:now}], createdAt:now, updatedAt:now};
   data.issues.unshift(issue);
   saveWorkspace();
-  issueState.item = 1;
+  issueState.item = first;
   openIssue(issue.id, "map");
   const title = element("issue-title");
   title.focus();
@@ -7824,7 +8759,7 @@ function issueListPreview() {
   const table = node("table", "ar-project-table ar-issue-table");
   const head = table.createTHead().insertRow();
   const manual = Array.isArray(data.issueOrder) && data.issueOrder.length > 0;
-  for (const label of ["이슈", "상태", "LOT", "발생일", "담당", "Action 진행", manual ? "마지막 수정" : "마지막 수정 ↓"]) head.append(node("th", "", label));
+  for (const label of ["이슈", "상태", "LOT", "발생일", "담당", "Action 진행", "최초 생성", manual ? "마지막 수정" : "마지막 수정 ↓"]) head.append(node("th", "", label));
   const body = table.createTBody();
   for (const issue of list) {
     const row = body.insertRow();
@@ -7836,6 +8771,7 @@ function issueListPreview() {
     const name = row.insertCell();
     const open = button("ar-project-open", issue.title || "제목 없는 이슈");
     open.dataset.issueOpen = issue.id;
+    open.title = issue.title || "제목 없는 이슈";
     name.append(open);
     const stuck = issue.items.filter(item => item.bottleneck).length;
     if (stuck) name.append(node("span", "ar-issue-bottleneck-tag ar-inline", "병목 " + stuck));
@@ -7861,6 +8797,9 @@ function issueListPreview() {
       bar.title = "완료 " + count.done + " · 진행 중 " + count.doing + " · 이슈 있음 " + count.issue + " · 대기 " + (count.total - count.done - count.doing - count.issue);
       progress.append(bar, node("span", "ar-subtle", " " + count.done + " / " + count.total));
     }
+    const created = row.insertCell();
+    created.className = "ar-date-cell";
+    created.textContent = shortStamp(issue.createdAt);
     const updated = row.insertCell();
     updated.className = "ar-date-cell";
     updated.textContent = shortStamp(issueUpdated(issue));
@@ -7877,7 +8816,7 @@ function issueListPreview() {
   showSelectedRows(box, issueState.selectedRow);
 }
 function sortedIssues() {
-  const list = issues().slice().sort((a, b) => byUpdatedDesc(issueUpdated(a), issueUpdated(b)) || b.id - a.id);
+  const list = issues().slice().sort((a, b) => byUpdatedDesc(issueUpdated(a), issueUpdated(b)) || byUpdatedDesc(a.createdAt, b.createdAt));
   return applyOrder(list, data.issueOrder, issue => issue.id);
 }
 function setIssueHidden(issue, hidden) {
@@ -7894,14 +8833,14 @@ let issueRowDrag = null;
 issueListBox.addEventListener("dragstart", event => {
   const row = event.target.closest?.("tr[data-issue-row]");
   if (!row) return;
-  issueRowDrag = Number(row.dataset.issueRow);
+  issueRowDrag = row.dataset.issueRow;
   row.dataset.dragging = "";
   event.dataTransfer.effectAllowed = "move";
   event.dataTransfer.setData("text/plain", String(issueRowDrag));
 });
 function issueRowTarget(event) {
   const row = event.target.closest?.("tr[data-issue-row]");
-  if (issueRowDrag === null || !row || Number(row.dataset.issueRow) === issueRowDrag) return null;
+  if (issueRowDrag === null || !row || row.dataset.issueRow === issueRowDrag) return null;
   const box = row.getBoundingClientRect();
   return {row, after:event.clientY > box.top + box.height / 2};
 }
@@ -7925,7 +8864,7 @@ issueListBox.addEventListener("drop", event => {
   markIssueRow(null);
   if (!target || id === null) return;
   event.preventDefault();
-  data.issueOrder = moveInList(sortedIssues().map(issue => issue.id), id, Number(target.row.dataset.issueRow), target.after);
+  data.issueOrder = moveInList(sortedIssues().map(issue => issue.id), id, target.row.dataset.issueRow, target.after);
   issueListPreview();
   saveWorkspace();
   announce("이슈 순서를 바꿨습니다.");
@@ -7979,6 +8918,7 @@ function issueBadges(issue) {
   if (stuck) parts.push(node("span", "ar-issue-bottleneck-tag ar-inline", "병목 " + stuck));
   parts.push(node("span", "ar-subtle", ["발생 " + (issue.date || "-"), issue.equipment ? "설비 " + issue.equipment : "", issue.owner ? "담당 " + issue.owner : "",
     "Action 완료 " + count.done + " / " + count.total].filter(Boolean).join(" · ")));
+  parts.push(node("span", "ar-subtle ar-issue-times", "최초 생성 " + shortStamp(issue.createdAt) + " · 마지막 수정 " + shortStamp(issueUpdated(issue))));
   box.replaceChildren(...parts);
 }
 function issueDetailPreview() {
@@ -8009,7 +8949,7 @@ element("issue-title").addEventListener("input", event => {
     if (card) card.textContent = first.title || "제목 없음";
   }
   issue.title = event.target.value;
-  issue.updatedAt = new Date().toISOString();
+  issue.editedAt = new Date().toISOString();
   element("crumb").textContent = "이슈 노트 / " + (issue.title || "제목 없는 이슈");
   scheduleSave();
 });
@@ -8116,7 +9056,7 @@ const issueResize = new ResizeObserver(() => drawIssueLines());
 function selectIssueItem(id) {
   flushPendingSave();
   issueState.item = id;
-  element("issue-map").querySelectorAll("[data-issue-item]").forEach(card => card.setAttribute("aria-pressed", String(Number(card.dataset.issueItem) === id)));
+  element("issue-map").querySelectorAll("[data-issue-item]").forEach(card => card.setAttribute("aria-pressed", String(card.dataset.issueItem === id)));
   issueItemPreview();
 }
 function issueItemPreview() {
@@ -8152,7 +9092,7 @@ element("issue-item-fields").addEventListener("input", event => {
       const card = element("issue-map").querySelector('[data-issue-item="' + item.id + '"] .ar-issue-card-title');
       if (card) card.textContent = item.title;
     }
-    item.updatedAt = issue.updatedAt = new Date().toISOString();
+    item.updatedAt = issue.editedAt = new Date().toISOString();
     scheduleSave();
     return;
   }
@@ -8166,7 +9106,7 @@ function addIssueItem(kind) {
   if (!issue) return;
   const selected = issueItem();
   const now = new Date().toISOString();
-  const item = {id:nextId(issue.items), parent:null, title:"", status:"todo", due:"", owner:"", createdAt:now, updatedAt:now};
+  const item = {id:newId(), parent:null, title:"", status:"todo", due:"", owner:"", createdAt:now, updatedAt:now};
   if (kind === "child" && selected) {
     item.parent = selected.id;
     issue.items.push(item);
@@ -8304,13 +9244,13 @@ element("issue-detail").addEventListener("click", event => {
   else if (action === "column") addIssueColumn();
   else if (action === "delete") deleteIssueItem();
   const card = event.target.closest("[data-issue-item]");
-  if (card) selectIssueItem(Number(card.dataset.issueItem));
+  if (card) selectIssueItem(card.dataset.issueItem);
 });
 element("issue-map").addEventListener("dblclick", event => {
   const head = event.target.closest("[data-issue-column]");
   if (head) { renameIssueColumn(Number(head.dataset.issueColumn)); return; }
   const card = event.target.closest("[data-issue-item]");
-  if (card) editIssueCardTitle(Number(card.dataset.issueItem));
+  if (card) editIssueCardTitle(card.dataset.issueItem);
 });
 element("issue-map").addEventListener("contextmenu", event => {
   const head = event.target.closest("[data-issue-column]");
@@ -8321,7 +9261,7 @@ element("issue-map").addEventListener("contextmenu", event => {
   }
   const card = event.target.closest("[data-issue-item]");
   if (!card) return;
-  selectIssueItem(Number(card.dataset.issueItem));
+  selectIssueItem(card.dataset.issueItem);
   showActionMenu(event, [["하위 항목 추가 (Tab)", () => addIssueItem("child")], ["같은 열에 항목 추가 (Enter)", () => addIssueItem("sibling")],
     ["항목 삭제 (Delete)", deleteIssueItem]], "항목 메뉴");
 });
@@ -8349,7 +9289,7 @@ const issueMap = element("issue-map");
 issueMap.addEventListener("dragstart", event => {
   const card = event.target.closest?.("[data-issue-item]");
   if (!card) return;
-  issueDrag = Number(card.dataset.issueItem);
+  issueDrag = card.dataset.issueItem;
   card.dataset.dragging = "";
   event.dataTransfer.effectAllowed = "move";
   event.dataTransfer.setData("text/plain", String(issueDrag));
@@ -8362,7 +9302,7 @@ function issueDropTarget(event) {
   if (head) return {marker:head, side:"root"};
   const card = event.target.closest?.("[data-issue-item]");
   if (!card || !moving) return null;
-  const target = issue.items.find(item => item.id === Number(card.dataset.issueItem));
+  const target = issue.items.find(item => item.id === card.dataset.issueItem);
   if (!target || target === moving || issueDescendants(issue, moving).includes(target)) return null;
   const box = card.getBoundingClientRect();
   if ((event.clientX - box.left) / box.width > .78) return {marker:card, target, side:"child"};
@@ -8458,7 +9398,7 @@ root.querySelector('[data-issue-panel="note"]').addEventListener("change", event
   const field = event.target.dataset.issueMeta;
   const issue = currentIssue();
   if (!field || !issue) return;
-  issue[field] = field === "lot" ? (event.target.value ? Number(event.target.value) : "") : event.target.value;
+  issue[field] = event.target.value;
   changedIssue(issue);
   issueBadges(issue);
 });
@@ -8467,7 +9407,7 @@ root.querySelector('[data-issue-panel="note"]').addEventListener("input", event 
   const issue = currentIssue();
   if (!issue || !["equipment", "owner"].includes(field)) return;
   issue[field] = event.target.value;
-  issue.updatedAt = new Date().toISOString();
+  issue.editedAt = new Date().toISOString();
   scheduleSave();
 });
 element("issue-tree-notes").addEventListener("click", event => {
@@ -8475,109 +9415,11 @@ element("issue-tree-notes").addEventListener("click", event => {
   if (!go) return;
   flushPendingSave();
   issueState.tab = "map";
-  issueState.item = Number(go.dataset.issueGoto);
+  issueState.item = go.dataset.issueGoto;
   issueDetailPreview();
   element("issue-map").querySelector('[data-issue-item="' + issueState.item + '"]')?.scrollIntoView({block:"nearest", inline:"nearest"});
 });
 options(element("issue-item-fields").querySelector('[data-issue-field="status"]'), Object.entries(stepStatuses));
-// ======================= 사내 웹 (test) =======================
-// In the exe the page opens in a separate, sandboxed view laid over the grey box (it cannot reach Archive data).
-// In a plain browser the address opens in a new tab instead.
-const webApi = window.archiveApp?.web;
-const webState = {opened:false, sent:"", url:""};
-function webBookmarks() { return Array.isArray(data.webBookmarks) ? data.webBookmarks : []; }
-function normalUrl(text) {
-  const value = String(text || "").trim();
-  if (!value) return "";
-  const url = /^[a-z][a-z0-9+.-]*:\/\//i.test(value) ? value : "http://" + value;
-  try { const parsed = new URL(url); return ["http:", "https:"].includes(parsed.protocol) ? parsed.href : ""; } catch { return ""; }
-}
-function openWeb(text) {
-  const url = normalUrl(text);
-  if (!url) { announce("http:// 또는 https:// 주소만 열 수 있습니다."); return; }
-  element("web-url").value = url;
-  if (!webApi) { window.open(url, "_blank", "noopener"); return; }
-  webState.opened = true;
-  webState.url = url;
-  element("web-empty").hidden = true;
-  webApi.open(url);
-  syncWebView(true);
-}
-function webPreview() {
-  const bookmarks = webBookmarks();
-  element("web-bookmarks").replaceChildren(...bookmarks.map(mark => {
-    const chip = button("ar-web-chip", mark.title || mark.url);
-    chip.dataset.webBookmark = mark.id;
-    chip.title = mark.url + " · 우클릭: 이름 바꾸기 / 삭제";
-    return chip;
-  }));
-  element("web-bookmarks").hidden = !bookmarks.length;
-  if (!webApi) element("web-empty-text").textContent = "브라우저에서 연 HTML에서는 주소가 새 탭으로 열립니다. exe 앱에서는 이 회색 칸 안에 바로 열립니다.";
-  element("web-empty").hidden = webState.opened;
-  syncWebView(true);
-}
-// Keep the view exactly over the grey box; hide it on other pages and while a dialog or menu is open
-// (the web view is drawn on top of everything in this window).
-function syncWebView(force = false) {
-  if (!webApi || !webState.opened) return;
-  if (!force && state.page !== "web" && webState.sent === "null") return;
-  const host = element("web-host");
-  const blocked = state.page !== "web" || document.hidden || root.querySelector("dialog[open]") || !actionMenu.hidden || !host.getClientRects().length;
-  let rect = null;
-  if (!blocked) {
-    const box = host.getBoundingClientRect();
-    rect = {x:box.left + 1, y:box.top + 1, width:box.width - 2, height:box.height - 2};
-  }
-  const sent = JSON.stringify(rect);
-  if (!force && sent === webState.sent) return;
-  webState.sent = sent;
-  webApi.bounds(rect);
-}
-setInterval(() => syncWebView(), 200);
-window.addEventListener("resize", () => syncWebView(true));
-webApi?.onState(info => {
-  const input = element("web-url");
-  if (info.url && document.activeElement !== input) input.value = info.url;
-  webState.url = info.url || webState.url;
-  root.querySelector('[data-web="back"]').disabled = !info.canGoBack;
-  root.querySelector('[data-web="forward"]').disabled = !info.canGoForward;
-  root.querySelector('[data-web="reload"]').textContent = info.loading ? "✕" : "↻";
-  root.querySelector('[data-web="reload"]').dataset.loading = info.loading ? "1" : "";
-  if (info.error) announce("페이지를 열지 못했습니다: " + info.error);
-});
-element("web-form").addEventListener("submit", event => {
-  event.preventDefault();
-  openWeb(element("web-url").value);
-});
-root.querySelector('[data-panel="web"]').addEventListener("click", async event => {
-  const chip = event.target.closest("[data-web-bookmark]");
-  if (chip) { const mark = matches(webBookmarks(), chip.dataset.webBookmark); if (mark) openWeb(mark.url); return; }
-  const action = event.target.closest("[data-web]")?.dataset.web;
-  if (!action) return;
-  if (action === "bookmark") {
-    const url = normalUrl(element("web-url").value || webState.url);
-    if (!url) { announce("먼저 주소를 입력하세요."); return; }
-    if (webBookmarks().some(mark => mark.url === url)) { announce("이미 즐겨찾기에 있습니다."); return; }
-    const title = await askText("즐겨찾기 추가", "이름 (예: 그룹웨어, 결재, MES)", new URL(url).hostname);
-    if (!title) return;
-    data.webBookmarks = [...webBookmarks(), {id:nextId(webBookmarks()), title, url}];
-    saveWorkspace();
-    webPreview();
-  } else if (action === "external") {
-    const url = normalUrl(element("web-url").value || webState.url);
-    if (url) window.open(url, "_blank", "noopener");
-  } else if (webApi) webApi.nav(action === "reload" && root.querySelector('[data-web="reload"]').dataset.loading ? "stop" : action);
-});
-element("web-bookmarks").addEventListener("contextmenu", event => {
-  const chip = event.target.closest("[data-web-bookmark]");
-  const mark = chip && matches(webBookmarks(), chip.dataset.webBookmark);
-  if (!mark) return;
-  showActionMenu(event, [
-    ["열기", () => openWeb(mark.url)],
-    ["이름 바꾸기", async () => { const title = await askText("즐겨찾기 이름", "이름", mark.title); if (title) { mark.title = title; saveWorkspace(); webPreview(); } }],
-    ["즐겨찾기 삭제", () => { data.webBookmarks = webBookmarks().filter(entry => entry !== mark); saveWorkspace(); webPreview(); }]
-  ], "즐겨찾기 메뉴");
-});
 // ---------- Desktop app (exe) settings: start with Windows, stay in tray, global shortcuts ----------
 const shortcutDefs = [
   {key:"newMemo", label:"빠른 메모 스티커 띄우기", help:"어디서든 누르면 작은 메모창이 커서 근처에 뜹니다.", fallback:"Control+Alt+A"},
@@ -8717,7 +9559,7 @@ function handleDesktopCommand(command) {
 
 // ---------- App settings (saved with the workspace in data.settings) ----------
 const settingDefaults = {theme:"system", scale:"1", weekStart:"sunday", showWeeks:"true", defaultTime:"09:00",
-  pageKeys:JSON.stringify({calendar:"1", items:"2", notes:"3", lots:"4", projects:"5", issues:"6", board:"7", quick:"8", links:"9"}), startPage:"calendar", noteFont:"Malgun Gothic", noteSize:"12", noteLine:"1.2", navOrder:"", stampSize:"same", stampColor:"same"};
+  pageKeys:JSON.stringify({calendar:"1", items:"2", notes:"3", lots:"4", projects:"5", issues:"6", quick:"7", links:"8"}), startPage:"calendar", noteFont:"Malgun Gothic", noteSize:"12", noteLine:"1.2", navOrder:"", stampSize:"same", stampColor:"same"};
 function setting(key) {
   const saved = data.settings && typeof data.settings === "object" ? data.settings : {};
   return own(saved, key) && saved[key] !== "" ? String(saved[key]) : settingDefaults[key];
@@ -8823,7 +9665,7 @@ settingsPanel.addEventListener("click", event => {
   }
 });
 // ---------- 메뉴 단축키: Ctrl + 숫자 → page; Ctrl+N → new note / LOT / project or plan ----------
-const PAGE_KEY_PAGES = ["calendar", "items", "notes", "lots", "projects", "issues", "board", "quick", "links", "web", "settings"];
+const PAGE_KEY_PAGES = ["calendar", "items", "notes", "lots", "projects", "issues", "quick", "links", "settings"];
 function pageKeys() {
   try { const saved = JSON.parse(setting("pageKeys")); return saved && typeof saved === "object" ? saved : {}; }
   catch { return {}; }
@@ -8904,10 +9746,10 @@ function exportProjects(keys, label) {
 function pageFileMenu(event) {
   const page = state.page;
   const actions = [];
-  if (page === "calendar" || page === "items" || page === "board") {
+  if (page === "calendar" || page === "items") {
     actions.push(["일정 · 할 일 전체 내보내기", () => downloadJson("Archive-일정-" + today, packageOf("items", {items:data.items}))]);
     if (page === "items") {
-      const ids = new Set([...root.querySelectorAll("[data-item-row]")].map(row => Number(row.dataset.itemRow)));
+      const ids = new Set([...root.querySelectorAll("[data-item-row]")].map(row => row.dataset.itemRow));
       if (ids.size && ids.size < data.items.length)
         actions.push(["지금 보이는 " + ids.size + "개만 내보내기", () => downloadJson("Archive-일정-선택-" + today, packageOf("items", {items:data.items.filter(item => ids.has(item.id))}))]);
     }
@@ -8947,17 +9789,17 @@ element("page-import-file").addEventListener("change", async event => {
   }
   const result = importPackage(pack);
   if (!result) return;
+  upgradeWorkspace();
   navigate(state.page);
   saveWorkspace();
   announce(result);
   alert(result + "\n(Ctrl+Z로 되돌릴 수 있습니다.)");
 });
 function addItemsFrom(list, renameProject = name => name) {
-  let id = nextId(data.items);
   let added = 0;
   for (const source of Array.isArray(list) ? list : []) {
     if (!source || typeof source !== "object" || !source.title) continue;
-    const item = {...JSON.parse(JSON.stringify(source)), id:id++, project:renameProject(source.project || "")};
+    const item = {...JSON.parse(JSON.stringify(source)), id:newId(), project:renameProject(source.project || "")};
     if (item.project && !data.projects.includes(item.project)) data.projects.push(item.project);
     data.items.push(item);
     added++;
@@ -8971,16 +9813,20 @@ function importPackage(pack) {
   }
   if (pack.kind === "notes" || pack.kind === "lots") {
     const target = pack.kind === "lots" ? data.lotNotes : data.notes;
-    let id = nextId(target);
-    let added = 0;
+    const renamed = new Map();
+    const fresh = [];
     for (const source of Array.isArray(content.notes) ? content.notes : []) {
       if (!source || typeof source !== "object") continue;
-      const note = {...JSON.parse(JSON.stringify(source)), id:id++};
+      const note = {...JSON.parse(JSON.stringify(source)), id:newId()};
+      if (source.id != null && !renamed.has(String(source.id))) renamed.set(String(source.id), note.id);
       delete note.deletedAt;
       note.html = cleanedMarkup(note.html || "");
-      target.unshift(note);
-      added++;
+      fresh.push(note);
     }
+    // # links between the notes of this file point at their new ids.
+    relinkDocs(fresh, {[pack.kind]:renamed});
+    target.unshift(...fresh.reverse());
+    const added = fresh.length;
     return (pack.kind === "lots" ? "LOT 이력 " : "노트 ") + added + "개를 가져왔습니다.";
   }
   if (pack.kind === "quick") {
@@ -8991,14 +9837,12 @@ function importPackage(pack) {
   if (pack.kind === "links") {
     for (const column of Array.isArray(content.columns) ? content.columns : [])
       if (column?.id && !data.columns.some(entry => entry.id === column.id)) data.columns.push({id:column.id, label:String(column.label || column.id)});
-    let id = Math.max(data.nextLinkId || 1, nextId(data.links));
     let added = 0;
     for (const source of Array.isArray(content.links) ? content.links : []) {
       if (!source?.cells) continue;
-      data.links.push({id:id++, cells:{...source.cells}, favorite:Boolean(source.favorite)});
+      data.links.push({id:newId(), cells:{...source.cells}, favorite:Boolean(source.favorite)});
       added++;
     }
-    data.nextLinkId = id;
     return "URL " + added + "개를 가져왔습니다.";
   }
   if (pack.kind === "projects") {
@@ -9023,13 +9867,15 @@ function importPackage(pack) {
       const target = mapName(name);
       if (!data.projects.includes(target)) data.projects.push(target);
       const info = content.projectInfo?.[name];
-      if (info) data.projectInfo = {...(data.projectInfo || {}), [target]:{...info}};
+      // A replaced project keeps its own id; an added copy gets a new one.
+      if (info) data.projectInfo = {...(data.projectInfo || {}), [target]:{...info, id:data.projectInfo?.[target]?.id || newId()}};
     }
-    let flowId = nextId(data.flows);
     let flowsAdded = 0;
     for (const source of Array.isArray(content.flows) ? content.flows : []) {
       if (!source || !Array.isArray(source.steps)) continue;
-      data.flows.push({...JSON.parse(JSON.stringify(source)), id:flowId++, project:mapName(source.project)});
+      const flow = {...JSON.parse(JSON.stringify(source)), id:newId(), project:mapName(source.project)};
+      freshStepIds(flow);
+      data.flows.push(flow);
       flowsAdded++;
     }
     // Tasks: skip ones that already exist in that project (same title and date).
@@ -9094,7 +9940,9 @@ function purgeExpired() {
     const records = notesFor(page);
     const retained = records.filter(note => !note.deletedAt || note.deletedAt + retention > Date.now());
     if (records.length !== retained.length) {
-      data[documentPage(page).collection] = retained;
+      const kind = documentPage(page).collection;
+      markDeleted(records.filter(note => !retained.includes(note)).map(note => ({kind, id:note.id})));
+      data[kind] = retained;
       changed = true;
     }
   }
@@ -9195,13 +10043,13 @@ flowChart.addEventListener("contextmenu", event => {
   const link = event.target.closest?.("g[data-link-to]");
   if (link) {
     const flow = currentFlow();
-    const from = Number(link.dataset.linkFrom), to = Number(link.dataset.linkTo);
+    const from = link.dataset.linkFrom, to = link.dataset.linkTo;
     showActionMenu(event, [["연결 끊기 (‘" + (rootById(flow, from)?.title || "") + "’ → ‘" + (rootById(flow, to)?.title || "") + "’)", () => disconnectSteps(from, to)]], "연결 메뉴");
     return;
   }
   const step = event.target.closest("[data-flow-step]");
   if (!step) return;
-  const id = Number(step.dataset.flowStep);
+  const id = step.dataset.flowStep;
   // Right-clicking inside a multi-selection keeps it.
   if (!(flowState.selected.size > 1 && flowState.selected.has(id))) selectFlowStep(id);
   const entry = currentStep();
