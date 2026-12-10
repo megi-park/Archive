@@ -111,11 +111,29 @@
       </div>
       <div class="ar-sheet ar-note-table-wrap" data-bind="note-table" hidden></div>
       <p class="ar-sheet ar-empty" data-bind="note-empty" hidden></p>
+      <div class="ar-sheet ar-note ar-lot-root-view" data-bind="lot-root-view" hidden>
+        <div class="ar-lot-root-head">
+          <h2 data-bind="lot-root-title"></h2>
+          <p class="ar-subtle" data-bind="lot-root-meta"></p>
+          <div class="ar-lot-root-chips" data-bind="lot-root-chips"></div>
+        </div>
+        <div class="ar-lot-tabs" data-bind="lot-root-tabs" role="group" aria-label="모아보기 화면">
+          <button type="button" data-lot-root-tab="wf" aria-pressed="true">WF 배정 모아보기 <span class="ar-lot-wf-count" data-bind="lot-root-count"></span></button>
+          <button type="button" data-lot-root-tab="note" aria-pressed="false">전체 노트</button>
+          <div class="ar-lot-wf-tools" data-bind="lot-root-tools">
+            <span class="ar-subtle ar-lot-wf-status" data-bind="lot-root-status"></span>
+            <button type="button" data-lot-root-action="purpose-only" aria-pressed="false">목적 적힌 WF만</button>
+            <button type="button" data-lot-root-action="copy" title="이 표를 Excel에 붙여넣을 수 있게 복사">표 복사</button>
+          </div>
+        </div>
+        <div class="ar-lot-wf ar-lot-root-wf" data-bind="lot-root-wf"></div>
+        <div class="ar-lot-all" data-bind="lot-root-all" hidden></div>
+      </div>
       <div class="ar-sheet ar-note" data-bind="note-pane">
         <div class="ar-note-title-row" data-bind="note-title-row">
           <label class="ar-field ar-lot-root" data-bind="lot-root-field" hidden>
             <span>ROOT_LOT_ID</span>
-            <input data-bind="lot-root" readonly tabindex="-1" aria-readonly="true" title="LOT_ID 앞 5글자가 자동으로 들어갑니다">
+            <input data-bind="lot-root" readonly tabindex="-1" aria-readonly="true" title="LOT_ID 앞 5글자가 자동으로 들어갑니다 · 누르면 이 ROOT_LOT_ID 모아보기">
           </label>
           <label class="ar-field">
             <span data-bind="note-title-label">제목</span>
@@ -146,7 +164,8 @@
         <div class="ar-lot-tabs" data-bind="lot-tabs" role="group" aria-label="LOT 화면" hidden>
           <button type="button" data-lot-tab="wf" data-label="WF 배정 25/25" aria-pressed="false">WF 배정 <span class="ar-lot-wf-count" data-bind="lot-wf-count"></span></button>
           <span class="ar-lot-member-tabs" data-bind="lot-member-tabs"></span>
-          <button type="button" data-lot-tab="all" data-bind="lot-all-tab" data-label="전체 노트" aria-pressed="false" title="이 ROOT_LOT_ID의 LOT 노트를 한 번에 읽기 (고치기는 각 LOT 탭에서)" hidden>전체 노트</button>
+          <button type="button" class="ar-lot-root-go" data-bind="lot-root-go" hidden></button>
+          <button type="button" data-lot-tab="all" data-bind="lot-all-tab" data-label="전체 노트" aria-pressed="false" hidden>전체 노트</button>
           <div class="ar-lot-wf-tools" data-bind="lot-wf-tools" hidden>
             <span class="ar-subtle ar-lot-wf-status"></span>
             <button type="button" data-lot-wf-action="purpose-only" aria-pressed="false">목적 적힌 WF만</button>
@@ -1842,6 +1861,31 @@ body { margin: 0; background: light-dark(#ffffff, #191919); }
 /* ROOT_LOT_ID view (WF 배정 · 전체 노트 of several LOTs): the fields above sum up all LOTs, read only. */
 #archive-review .ar-lot-summary .ar-lot-manual, #archive-review .ar-lot-summary .ar-doc-actions { visibility: hidden; }
 #archive-review .ar-lot-all { padding: 4px 2px 12px; }
+#archive-review .ar-lot-root-head { display: grid; gap: 4px; margin-bottom: 10px; }
+#archive-review .ar-lot-root-head h2 { font-size: 18px; }
+#archive-review .ar-lot-root-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#archive-review .ar-lot-chip { min-height: 22px; padding: 1px 9px; border: 1px solid transparent; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+#archive-review .ar-lot-chip:hover { text-decoration: underline; }
+#archive-review .ar-lot-c0 { background: light-dark(#e1f5ee, #0f3a2e); color: light-dark(#085041, #9fe1cb); }
+#archive-review .ar-lot-c1 { background: light-dark(#eeedfe, #2e2a66); color: light-dark(#3c3489, #cecbf6); }
+#archive-review .ar-lot-c2 { background: light-dark(#faece7, #4a2416); color: light-dark(#712b13, #f5c4b3); }
+#archive-review .ar-lot-c3 { background: light-dark(#e6f1fb, #10304f); color: light-dark(#0c447c, #b5d4f4); }
+#archive-review .ar-lot-c4 { background: light-dark(#fbeaf0, #4b1528); color: light-dark(#72243e, #f4c0d1); }
+#archive-review .ar-lot-c5 { background: light-dark(#faeeda, #412402); color: light-dark(#633806, #fac775); }
+#archive-review .ar-lot-root-wf td { padding: 0 8px; line-height: 20px; white-space: pre-wrap; vertical-align: top; }
+#archive-review .ar-lot-root-wf td:nth-child(2), #archive-review .ar-lot-root-wf th:nth-child(2) { width: 140px; }
+#archive-review .ar-lot-root-wf td:nth-child(3) { width: auto; }
+#archive-review .ar-lot-root-wf td:nth-child(4), #archive-review .ar-lot-root-wf th:nth-child(4) { width: 28%; }
+#archive-review .ar-lot-root-wf .ar-lot-chip { min-height: 18px; margin: 1px 0; padding: 0 8px; font-size: 11.5px; }
+#archive-review .ar-lot-root-wf tr.ar-lot-empty td { color: var(--ar-subtle); }
+#archive-review .ar-lot-root-wf td:not(:first-child) { padding: 0; }
+#archive-review .ar-lot-part { box-sizing: border-box; padding: 1px 8px; line-height: 20px; white-space: pre-wrap; }
+#archive-review .ar-lot-part + .ar-lot-part { border-top: 1.5px dashed color-mix(in srgb, var(--ar-red) 70%, transparent); }
+#archive-review .ar-lot-tabs .ar-lot-root-go { color: var(--ar-accent); font-weight: 500; }
+#archive-review .ar-lot-tabs .ar-lot-root-go:hover { text-decoration: underline; }
+#archive-review .ar-lot-root input { cursor: pointer; }
+#archive-review .ar-lot-root input:hover { color: var(--ar-accent); text-decoration: underline; }
+#archive-review .ar-note-tab.ar-note-tab-root .ar-note-tab-name::before { content: "▦ "; color: var(--ar-accent); }
 #archive-review .ar-lot-all-block { padding: 12px 0 14px; border-bottom: 1px solid var(--ar-line); }
 #archive-review .ar-lot-all-head { display: flex; align-items: baseline; gap: 12px; min-height: 0; margin-bottom: 8px; padding: 0; border: 0; background: transparent; font-size: 15px; font-weight: 700; color: var(--ar-text); cursor: pointer; text-align: left; }
 #archive-review .ar-lot-all-head:hover > span:first-child { color: var(--ar-accent); text-decoration: underline; }
@@ -3430,7 +3474,11 @@ function noteFlags(note) {
 const openNotes = {};
 function openTabs(page = state.page) {
   openNotes[page] ??= [];
-  const live = openNotes[page].filter(id => { const note = matches(notesFor(page), id); return note && !note.deletedAt && !note.archivedAt; });
+  const live = openNotes[page].filter(id => {
+    if (String(id).startsWith("root:")) return page === "lots" && lotRootMembers(String(id).slice(5)).length > 0;
+    const note = matches(notesFor(page), id);
+    return note && !note.deletedAt && !note.archivedAt;
+  });
   openNotes[page] = live;
   return live;
 }
@@ -3451,13 +3499,8 @@ function showNoteList() {
   notePreview();
   refreshRecent();
 }
-// LOT 이력: LOTs of one ROOT_LOT_ID (2 or more) share one tab named after the ROOT_LOT_ID;
-// their LOT_IDs are the tabs inside it (next to WF 배정).
-function tabGroupIds(id) {
-  const note = state.page === "lots" ? matches(notesFor(), id) : null;
-  const group = note ? lotGroupOf(note) : [];
-  return group.length > 1 ? group.map(member => String(member.id)) : [String(id)];
-}
+// LOT 이력: every LOT has its own tab; a ROOT_LOT_ID opens as a separate 모아보기 tab ("root:" + ROOT_LOT_ID).
+function tabGroupIds(id) { return [String(id)]; }
 function closeNoteTab(id) {
   const tabs = openTabs();
   const index = tabs.indexOf(String(id));
@@ -3476,26 +3519,18 @@ function renderNoteTabs() {
   listTab.setAttribute("aria-selected", String(active === null));
   listTab.append(node("span", "ar-tab-icon", "☰"), node("span", "", "전체 목록"));
   const tabsOpen = openTabs();
-  const shownGroups = new Set();
   const entries = [];
   for (const id of tabsOpen) {
-    const ids = tabGroupIds(id);
-    if (ids.length < 2) {
-      const name = noteName(matches(notesFor(), id));
-      entries.push({id, label:name, title:name, selected:id === active});
+    if (String(id).startsWith("root:")) {
+      const rootId = String(id).slice(5);
+      entries.push({id, label:rootId + " 모아보기", title:rootId + " 모아보기 — " + lotRootMembers(rootId).map(noteName).join(", "), selected:id === active, root:true});
       continue;
     }
-    const rootId = lotRootId(matches(notesFor(), id));
-    if (shownGroups.has(rootId)) continue;
-    shownGroups.add(rootId);
-    const inTabs = tabsOpen.filter(tab => ids.includes(tab));
-    const last = lotLastMember.get(rootId);
-    const target = inTabs.includes(active) ? active : inTabs.includes(last) ? last : inTabs[0];
-    const names = ids.map(member => noteName(matches(notesFor(), member))).join(", ");
-    entries.push({id:target, label:rootId, title:rootId + " — " + names, selected:inTabs.includes(active)});
+    const name = noteName(matches(notesFor(), id));
+    entries.push({id, label:name, title:name, selected:id === active});
   }
   const tabs = entries.map(entry => {
-    const tab = node("div", "ar-note-tab");
+    const tab = node("div", "ar-note-tab" + (entry.root ? " ar-note-tab-root" : ""));
     tab.setAttribute("aria-selected", String(entry.selected));
     tab.title = entry.title;
     const open = button("ar-note-tab-open");
@@ -3680,7 +3715,9 @@ function notePreview() {
   const page = documentPage();
   element("note-editor-home").append(element("shared-editor"));
   const current = activeNote();
-  if (!current || current.deletedAt || !openTabs().includes(current.id)) state.selectedNotes[state.page] = null;
+  const selected = String(state.selectedNotes[state.page] ?? "");
+  const rootView = state.page === "lots" && selected.startsWith("root:") && openTabs().includes(selected);
+  if (!rootView && (!current || current.deletedAt || !openTabs().includes(current.id))) state.selectedNotes[state.page] = null;
   element("note-title-label").textContent = page.title;
   editor.setAttribute("aria-label", state.page === "lots" ? "LOT 이력 본문" : "노트 본문");
   editor.closest("[data-panel]").setAttribute("aria-label", pages[state.page] + " 작업공간");
@@ -3689,9 +3726,11 @@ function notePreview() {
   const listed = sortedNotes().length > 0;
   const anyNotes = notesFor().some(entry => !entry.deletedAt);
   element("note-pane").hidden = !note;
-  element("note-list-tools").hidden = Boolean(note) || !anyNotes;
-  element("note-table").hidden = Boolean(note) || !listed;
-  element("note-empty").hidden = Boolean(note) || listed;
+  element("lot-root-view").hidden = !rootView;
+  element("note-list-tools").hidden = Boolean(note) || rootView || !anyNotes;
+  element("note-table").hidden = Boolean(note) || rootView || !listed;
+  element("note-empty").hidden = Boolean(note) || rootView || listed;
+  if (rootView) { renderLotRootView(selected.slice(5)); return; }
   element("note-empty").textContent = state.page === "lots" ? "새 LOT 기록을 추가하세요." : "새 노트를 추가하세요.";
   if (!note) {
     if (docFilters[state.page] !== "all" || (state.page === "lots" && lotOwnerFilter.trim())) element("note-empty").textContent = "표시에 해당하는 문서가 없습니다.";
@@ -3757,34 +3796,39 @@ function lotGroupOf(note) {
 }
 // The LOT last shown in each ROOT_LOT_ID tab (session only).
 const lotLastMember = new Map();
-function openLotGroup(rootId) {
-  const members = (data.lotNotes || []).filter(entry => !entry.deletedAt && !entry.archivedAt && lotRootId(entry) === rootId)
+function lotRootMembers(rootId) {
+  return (data.lotNotes || []).filter(entry => !entry.deletedAt && !entry.archivedAt && lotRootId(entry) === rootId)
     .sort((a, b) => titleCollator.compare(String(a.title).trim(), String(b.title).trim()));
-  if (!members.length) return;
-  const last = members.find(member => String(member.id) === lotLastMember.get(rootId));
-  openNote((last || members[0]).id);
+}
+// ROOT_LOT_ID row → its 모아보기 tab (read only; the LOTs are written in their own tabs).
+function openLotGroup(rootId) {
+  if (!lotRootMembers(rootId).length) return;
+  openNote("root:" + rootId);
 }
 // Tabs inside the LOT: WF 배정, then one per LOT_ID of the ROOT_LOT_ID (just this LOT when it is alone).
 function renderLotMemberTabs(note) {
-  const tabs = lotGroupOf(note).map(member => {
-    const tab = button("", noteName(member));
-    tab.dataset.label = noteName(member);
-    tab.dataset.lotTab = "note";
-    tab.dataset.lotMember = member.id;
-    tab.title = noteName(member) + " 노트";
-    return tab;
-  });
-  element("lot-member-tabs").replaceChildren(...tabs);
+  const tab = button("", "노트");
+  tab.dataset.label = "노트";
+  tab.dataset.lotTab = "note";
+  tab.dataset.lotMember = note.id;
+  tab.title = noteName(note) + " 노트";
+  element("lot-member-tabs").replaceChildren(tab);
+  // Straight to the ROOT_LOT_ID 모아보기 (all LOTs of the ROOT together).
+  const rootId = lotRootId(note);
+  const go = element("lot-root-go");
+  go.hidden = !rootId;
+  go.textContent = "▦ " + rootId + " 모아보기";
+  go.title = rootId + "의 LOT " + lotRootMembers(rootId).length + "개를 한 화면에서 보기";
   showLotTab();
 }
 function lotHasRow(note, wafer, purposeOnly = false) {
   const row = lotWfTable(note)[wafer];
   return Boolean(row) && Boolean(String(row.purpose || "").trim() || (!purposeOnly && (String(row.assign || "").trim() || String(row.lot || "").trim())));
 }
-// Wafers used anywhere in the ROOT_LOT_ID group ("WF 배정 n/25").
-function lotGroupUsed(note) {
+// Wafers written in these LOTs ("WF 배정 n/25").
+function lotGroupUsed(note, lots = [note]) {
   const used = new Set();
-  for (const lot of lotGroupOf(note)) for (let wafer = 1; wafer <= LOT_WAFERS; wafer += 1) if (lotHasRow(lot, wafer)) used.add(wafer);
+  for (const lot of lots) for (let wafer = 1; wafer <= LOT_WAFERS; wafer += 1) if (lotHasRow(lot, wafer)) used.add(wafer);
   return used.size;
 }
 // [1, 2, 3, 4, 7] → "1-4, 7"
@@ -3848,16 +3892,15 @@ function paintLotAssigned() {
     row.classList.toggle("ar-lot-assigned", Boolean(lot) && lotWaferSet(lot.wafers).has(Number(row.dataset.wafer)));
   }
 }
-// One row per WF; a WF written in two LOTs of the group shows as two red rows.
-// The LOT_ID column says which LOT a row belongs to (a list to move it, when the ROOT_LOT_ID has several LOTs).
+// One row per WF of this LOT (what is typed is saved in this LOT). Other LOTs of the ROOT_LOT_ID: 모아보기.
 function renderLotWf(note) {
-  const group = lotGroupOf(note);
+  const group = [note];
   const wrap = element("lot-wf");
   lotRange = null;
   element("lot-wf-tools").querySelector('[data-lot-wf-action="purpose-only"]').setAttribute("aria-pressed", String(lotWfPurposeOnly));
   const sheet = node("table");
   const head = sheet.createTHead().insertRow();
-  for (const label of ["WF", "목적", "배정", "LOT_ID"]) head.append(node("th", "", label));
+  for (const label of ["WF", "목적", "배정"]) head.append(node("th", "", label));
   const body = sheet.createTBody();
   let doubled = 0;
   for (let wafer = 1; wafer <= LOT_WAFERS; wafer += 1) {
@@ -3875,7 +3918,7 @@ function renderLotWf(note) {
         row.title = "#" + wafer + "이(가) 여러 LOT에 적혀 있습니다.";
       }
       row.insertCell().textContent = "#" + wafer;
-      for (const key of ["purpose", "assign", "lot"]) {
+      for (const key of ["purpose", "assign"]) {
         const box = document.createElement("textarea");
         box.dataset.lotWf = wafer;
         box.dataset.lotWfKey = key;
@@ -3895,7 +3938,7 @@ function renderLotWf(note) {
   const parts = [sheet];
   if (!body.rows.length) parts.push(node("p", "ar-lot-wf-hint", "목적이 적힌 WF가 없습니다."));
   parts.push(node("p", "ar-lot-wf-hint", "드래그해 고른 칸 → Ctrl+C로 Excel에 복사 · Excel에서 복사한 칸 → 여기 칸에 Ctrl+V · 파란 번호 = 할당 WF" +
-    " · Alt+Enter = 칸 안에서 줄바꿈 · LOT_ID에 같은 ROOT의 다른 LOT_ID를 적으면 그 LOT으로 옮겨지고, ROOT가 다르면 연한 빨간색" + (doubled ? " · 빨간 줄 = 같은 WF가 여러 LOT에 적힘 (" + doubled + "개)" : "")));
+    " · Alt+Enter = 칸 안에서 줄바꿈 · 여기 적은 내용은 이 LOT(" + noteName(note) + ")에 저장 · 같은 ROOT_LOT_ID의 다른 LOT과 함께 보려면 목록에서 ROOT_LOT_ID를 누르세요."));
   wrap.replaceChildren(...parts);
   for (const box of wrap.querySelectorAll("textarea")) fitLotText(box);
   for (const box of wrap.querySelectorAll('[data-lot-wf-key="lot"]')) paintLotBad(box);
@@ -3923,6 +3966,7 @@ function paintLotBad(box) { box.closest("td")?.classList.toggle("ar-lot-bad", lo
 // The LOT_ID shown in a row: what was typed, else the LOT it belongs to.
 function showLotRowId(row) {
   const box = row.querySelector('[data-lot-wf-key="lot"]');
+  if (!box) return;
   const lot = lotRowNote(row), wafer = row.dataset.wafer;
   if (document.activeElement !== box) box.value = lotHasRow(lot, wafer) ? lotWfTable(lot)[wafer]?.lot || noteName(lot) : "";
   fitLotText(box);
@@ -4082,7 +4126,8 @@ for (const box of root.querySelectorAll("[data-lot-manual]")) box.addEventListen
 });
 // The fields above show one LOT on its own tab; on WF 배정 / 전체 노트 of a ROOT_LOT_ID with several LOTs
 // they sum up all of them (read only).
-function lotSummaryMode(note) { return state.page === "lots" && Boolean(note) && lotTab !== "note" && lotGroupOf(note).length > 1; }
+// The fields above always belong to the open LOT (the ROOT_LOT_ID sums are in 모아보기).
+function lotSummaryMode() { return false; }
 function showLotHeader(note) {
   const title = element("note-title");
   // Not while the LOT_ID is being typed (it may just have joined a ROOT_LOT_ID).
@@ -4128,7 +4173,7 @@ element("note-title").addEventListener("blur", () => {
 });
 function showLotTab() {
   const note = state.page === "lots" ? activeNote() : null;
-  const several = Boolean(note) && lotGroupOf(note).length > 1;
+  const several = false;
   if (lotTab === "all" && !several) lotTab = "note";
   const view = note ? lotTab : "note";
   element("lot-wf").hidden = view !== "wf";
@@ -4146,11 +4191,12 @@ function showLotTab() {
   if (view === "all") renderLotAll(note);
 }
 // 전체 노트: every LOT note of the ROOT_LOT_ID, one after another, read only.
-function renderLotAll(note) {
-  const blocks = lotGroupOf(note).map(lot => {
+function renderLotAll(note, lots = lotGroupOf(note), box = element("lot-all")) {
+  const blocks = lots.map(lot => {
     const block = node("article", "ar-lot-all-block");
     const head = button("ar-lot-all-head");
     head.dataset.lotOpen = lot.id;
+    head.dataset.lotGo = "note";
     head.title = "이 LOT 탭으로 가서 고치기";
     head.append(node("span", "", noteName(lot)),
       node("span", "ar-lot-all-meta", [lot.purpose, lot.owner && "담당 " + lot.owner, lot.wafers && "WF " + lot.wafers].filter(Boolean).join(" · ")));
@@ -4161,8 +4207,120 @@ function renderLotAll(note) {
     block.append(head, body.textContent.trim() || body.querySelector("img, table") ? body : node("p", "ar-note-empty", "아직 노트가 없습니다."));
     return block;
   });
-  element("lot-all").replaceChildren(node("p", "ar-lot-wf-hint", "읽기 전용입니다. 고치려면 LOT_ID 제목이나 위의 LOT 탭을 누르세요."), ...blocks);
+  box.replaceChildren(node("p", "ar-lot-wf-hint", "읽기 전용입니다. 고치려면 LOT_ID 제목을 누르세요."), ...blocks);
 }
+// ---------- ROOT_LOT_ID 모아보기: the WF 배정 of all its LOTs in one table (read only) ----------
+let lotRootTab = "wf";
+let lotRootPurposeOnly = false;
+function lotIdChip(lot, index, go) {
+  const chip = button("ar-lot-chip ar-lot-c" + (index % 6), noteName(lot));
+  chip.dataset.lotOpen = lot.id;
+  chip.dataset.lotGo = go;
+  chip.title = noteName(lot) + " 열어서 고치기";
+  return chip;
+}
+function renderLotRootView(rootId) {
+  const lots = lotRootMembers(rootId);
+  const colour = new Map(lots.map((lot, index) => [lot, index]));
+  const owners = [...new Set(lots.flatMap(lot => String(lot.owner || "").split(/[,\n]/)).map(value => value.trim()).filter(Boolean))];
+  element("lot-root-title").textContent = rootId + " 모아보기";
+  element("lot-root-meta").textContent = "LOT " + lots.length + "개" + (owners.length ? " · 담당 " + owners.join(", ") : "") + " · LOT_ID를 누르면 그 LOT에서 고칠 수 있습니다.";
+  element("lot-root-chips").replaceChildren(...lots.map((lot, index) => lotIdChip(lot, index, "wf")));
+  element("lot-root-count").textContent = lotGroupUsed(null, lots) + "/" + LOT_WAFERS;
+  root.querySelectorAll("[data-lot-root-tab]").forEach(control => control.setAttribute("aria-pressed", String(control.dataset.lotRootTab === lotRootTab)));
+  element("lot-root-tools").hidden = lotRootTab !== "wf";
+  element("lot-root-wf").hidden = lotRootTab !== "wf";
+  element("lot-root-all").hidden = lotRootTab !== "note";
+  element("lot-root-status").textContent = "";
+  root.querySelector('[data-lot-root-action="purpose-only"]').setAttribute("aria-pressed", String(lotRootPurposeOnly));
+  if (lotRootTab === "note") { renderLotAll(null, lots, element("lot-root-all")); return; }
+  const sheet = node("table");
+  const head = sheet.createTHead().insertRow();
+  for (const label of ["WF", "LOT_ID", "목적", "배정"]) head.append(node("th", "", label));
+  const body = sheet.createTBody();
+  let doubled = 0;
+  for (let wafer = 1; wafer <= LOT_WAFERS; wafer += 1) {
+    const holders = lots.filter(lot => lotHasRow(lot, wafer, lotRootPurposeOnly));
+    if (holders.length > 1) doubled += 1;
+    if (!holders.length && lotRootPurposeOnly) continue;
+    // One row per WF: the LOTs that wrote it are stacked inside its cells, in the same order in every column
+    // (a dotted line between them), so 목적 and 배정 stay next to their LOT_ID.
+    const row = body.insertRow();
+    row.dataset.wafer = wafer;
+    if (!holders.length) row.className = "ar-lot-empty";
+    if (holders.length > 1) { row.classList.add("ar-lot-dup"); row.title = "#" + wafer + "이(가) 여러 LOT에 적혀 있습니다."; }
+    if (holders.some(lot => lotWaferSet(lot.wafers).has(wafer))) row.classList.add("ar-lot-assigned");
+    row.insertCell().textContent = "#" + wafer;
+    const cells = [row.insertCell(), row.insertCell(), row.insertCell()];
+    holders.forEach((lot, index) => {
+      const values = lotWfTable(lot)[wafer] || {};
+      const parts = cells.map(cell => {
+        const part = node("div", "ar-lot-part");
+        part.dataset.part = index;
+        cell.append(part);
+        return part;
+      });
+      parts[0].append(lotIdChip(lot, colour.get(lot), "wf"));
+      if (values.lot && normalized(values.lot) !== normalized(noteName(lot))) parts[0].append(node("div", "ar-subtle", values.lot));
+      parts[1].textContent = values.purpose || "";
+      parts[2].textContent = values.assign || "";
+    });
+  }
+  const parts = [sheet];
+  if (!body.rows.length) parts.push(node("p", "ar-lot-wf-hint", "목적이 적힌 WF가 없습니다."));
+  parts.push(node("p", "ar-lot-wf-hint", "읽기 전용입니다 · LOT_ID를 누르면 그 LOT의 WF 배정으로 가서 고칠 수 있습니다 · 파란 번호 = 할당 WF" +
+    (doubled ? " · 빨간 칸 = 같은 WF가 여러 LOT에 적힘 (" + doubled + "개), 점선으로 LOT 구분" : "")));
+  element("lot-root-wf").replaceChildren(...parts);
+  alignLotParts();
+}
+// The stacked LOT parts of a row take the height of the tallest one (e.g. a 목적 of two lines).
+function alignLotParts() {
+  for (const row of element("lot-root-wf").querySelectorAll("tbody tr")) {
+    const parts = [...row.querySelectorAll(".ar-lot-part")];
+    for (const part of parts) part.style.minHeight = "";
+    const tallest = new Map();
+    for (const part of parts) tallest.set(part.dataset.part, Math.max(tallest.get(part.dataset.part) || 0, part.offsetHeight));
+    for (const part of parts) part.style.minHeight = tallest.get(part.dataset.part) + "px";
+  }
+}
+// What 표 복사 puts in a 모아보기 cell: the LOTs' lines, padded so they line up across the columns in Excel too.
+function lotRootCopyRows() {
+  const rows = [["WF", "LOT_ID", "목적", "배정"]];
+  for (const row of element("lot-root-wf").querySelectorAll("tbody tr")) {
+    const columns = [[], [], []];
+    const count = row.querySelectorAll("td:nth-child(2) .ar-lot-part").length;
+    for (let index = 0; index < count; index += 1) {
+      const texts = [1, 2, 3].map(col => {
+        const part = row.cells[col].querySelector('.ar-lot-part[data-part="' + index + '"]');
+        const chip = part?.querySelector(".ar-lot-chip");
+        return chip ? [chip.textContent, ...[...part.querySelectorAll(".ar-subtle")].map(entry => entry.textContent)].join("\n") : part?.textContent || "";
+      }).map(text => text.split("\n"));
+      const height = Math.max(...texts.map(lines => lines.length));
+      texts.forEach((lines, col) => columns[col].push(...lines, ...Array(height - lines.length).fill("")));
+    }
+    rows.push([row.cells[0].textContent, ...columns.map(lines => lines.join("\n"))]);
+  }
+  return rows;
+}
+element("lot-root-view").addEventListener("click", event => {
+  const open = event.target.closest("[data-lot-open]");
+  if (open) {
+    flushPendingSave();
+    lotTab = open.dataset.lotGo === "note" ? "note" : "wf";
+    openNote(open.dataset.lotOpen);
+    return;
+  }
+  const rootId = String(state.selectedNotes.lots || "").slice(5);
+  const tab = event.target.closest("[data-lot-root-tab]");
+  if (tab) { lotRootTab = tab.dataset.lotRootTab; renderLotRootView(rootId); return; }
+  const action = event.target.closest("[data-lot-root-action]");
+  if (!action) return;
+  if (action.dataset.lotRootAction === "purpose-only") { lotRootPurposeOnly = !lotRootPurposeOnly; renderLotRootView(rootId); return; }
+  // 표 복사: as a table (HTML) and as tab-separated text, the way the WF 배정 tab copies — Excel pastes it as cells.
+  const sheet = element("lot-root-wf").querySelector("table");
+  const copied = sheet && copyWithEvent(lotSheetContents(lotRootCopyRows()), sheet);
+  element("lot-root-status").textContent = copied ? "표를 복사했습니다. Excel에 붙여넣으세요." : "복사하지 못했습니다.";
+});
 element("lot-all").addEventListener("click", event => {
   const head = event.target.closest("[data-lot-open]");
   if (!head) return;
@@ -4373,6 +4531,39 @@ function lotParseCells(text) {
   if (rows.length > 1 && rows.at(-1).length === 1 && rows.at(-1)[0] === "") rows.pop();
   return rows;
 }
+// Cells chosen by dragging + Ctrl+V: the copied cells fill the chosen range, repeated down (and across) as in Excel.
+element("lot-wf").addEventListener("paste", event => {
+  const note = activeNote();
+  const box = lotRangeBox();
+  if (!note || !box || event.target !== element("lot-wf")) return;
+  const text = (event.clipboardData?.getData("text/plain") || "").replace(/\r?\n$/, "");
+  if (!text) return;
+  event.preventDefault();
+  let lines = lotParseCells(text);
+  if (lines.every(cells => /^#?\d+$/.test(cells[0].trim())) && lines.some(cells => cells.length > 1)) lines = lines.map(cells => cells.slice(1));
+  const keys = ["purpose", "assign"];
+  const left = Math.max(1, box.left);
+  const right = Math.max(box.right, left + Math.max(...lines.map(cells => cells.length)) - 1);
+  const rows = [...element("lot-wf").querySelector("tbody").rows];
+  const bottom = Math.max(box.bottom, box.top + lines.length - 1);
+  const changes = [];
+  for (let index = box.top; index <= bottom && index < rows.length; index += 1) {
+    const cells = lines[(index - box.top) % lines.length];
+    for (let col = left; col <= right; col += 1) {
+      const key = keys[col - 1];
+      if (!key) continue;
+      changes.push([lotRowNote(rows[index]), rows[index].dataset.wafer, key, String(cells[(col - left) % cells.length] ?? "").trim()]);
+    }
+  }
+  if (!changes.length) return;
+  setLotWf(changes);
+  const filled = Math.min(bottom, rows.length - 1) - box.top + 1;
+  renderLotWf(note);
+  lotRange = {a:{row:box.top, col:left}, b:{row:box.top + filled - 1, col:Math.min(right, 2)}};
+  paintLotRange();
+  element("lot-wf").focus({preventScroll:true});
+  lotStatus(filled + "줄에 붙여넣었습니다.");
+});
 element("lot-wf").addEventListener("paste", event => {
   const input = event.target.closest("[data-lot-wf]");
   const note = activeNote();
@@ -4382,7 +4573,7 @@ element("lot-wf").addEventListener("paste", event => {
   let lines = lotParseCells(text);
   // A copy that starts with the WF column (#3, #4 …) leaves that column out.
   if (lines.every(cells => /^#?\d+$/.test(cells[0].trim())) && lines.some(cells => cells.length > 1)) lines = lines.map(cells => cells.slice(1));
-  const keys = ["purpose", "assign", "lot"];
+  const keys = ["purpose", "assign"];
   const first = keys.indexOf(input.dataset.lotWfKey);
   const moves = [];
   // Rows as shown (each row knows its WF and LOT), starting at this one.
@@ -4411,6 +4602,14 @@ element("lot-wf").addEventListener("paste", event => {
   renderLotWf(note);
   lotStatus(filled + "줄을 붙여넣었습니다." + (notes.length ? " " + notes.join(" ") : ""));
 });
+function openLotRootOf(note) {
+  const rootId = note && lotRootId(note);
+  if (!rootId) return;
+  flushPendingSave();
+  openLotGroup(rootId);
+}
+element("lot-root-go").addEventListener("click", event => { event.stopPropagation(); openLotRootOf(activeNote()); });
+element("lot-root").addEventListener("click", () => { if (state.page === "lots") openLotRootOf(activeNote()); });
 element("lot-tabs").addEventListener("click", event => {
   const control = event.target.closest("[data-lot-tab]");
   if (!control) return;

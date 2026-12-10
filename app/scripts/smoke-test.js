@@ -400,56 +400,70 @@ async function run(win) {
     return owner + " | " + r.querySelector('[data-lot-field="wafers"]').value;
   })()`);
   check("automatic 담당자 = unique 배정 values; 할당 WF = WFs with 목적", autoOwner === "김, 이, CM true | 3, 10-11", autoOwner);
-  // Same ROOT_LOT_ID: a new LOT KP4A1555.1 joins KP4A1207.1; the WF table shows both (a WF in both = 2 red rows), the list shows one ROOT row.
+  // Same ROOT_LOT_ID: a new LOT KP4A1555.1 opens on its own; its WF 배정 holds only its rows and its fields stay editable.
+  // The ROOT row opens 모아보기: both LOTs in one read-only table (a WF in both = 2 red rows); a LOT_ID there opens that LOT.
   const groupView = await js(win, `(() => {
     const r = document.querySelector("#archive-review");
     const set = (box, value) => { box.value = value; box.dispatchEvent(new Event("input", { bubbles: true })); };
     r.querySelector('[data-action="new-item"]').click();
+    set(r.querySelector('[data-bind="note-title"]'), "KP4A1555.1");
     r.querySelector('[data-lot-tab="wf"]').click();
     set(r.querySelector('[data-lot-wf="10"][data-lot-wf-key="purpose"]'), "중복");
-    set(r.querySelector('[data-bind="note-title"]'), "KP4A1555.1");
-    const dup = r.querySelectorAll('[data-bind="lot-wf"] tr.ar-lot-dup[data-wafer="10"]').length;
+    const ownDup = r.querySelectorAll('[data-bind="lot-wf"] tr.ar-lot-dup').length;
     const lotColumn = Boolean(r.querySelector('[data-bind="lot-wf"] tbody textarea[data-lot-wf-key="lot"]'));
-    // One top tab named after the ROOT_LOT_ID; its LOT_IDs are tabs next to WF 배정.
-    const topTabs = [...r.querySelectorAll('[data-note-tab]')].map(tab => tab.textContent).join(",");
-    const memberTabs = r.querySelectorAll('[data-lot-member]').length;
-    // WF 배정 of a ROOT_LOT_ID: the fields above sum up its LOTs (read only); 전체 노트 tab is there.
+    const lastTab = [...r.querySelectorAll('[data-note-tab]')].map(tab => tab.textContent).pop();
     r.querySelector('[data-bind="note-title"]').blur();
-    const summary = r.querySelector('[data-bind="note-title"]').value + "|" + r.querySelector('[data-bind="note-title"]').readOnly;
-    const allTab = !r.querySelector('[data-lot-tab="all"]').hidden;
-    // Alt+Enter adds a line to 목적; a LOT_ID typed in the row moves it to that LOT.
+    const editable = !r.querySelector('[data-bind="note-title"]').readOnly && !r.querySelector('[data-lot-field="purpose"]').readOnly;
+    const memberTabs = r.querySelectorAll('[data-lot-member]').length;
+    // Alt+Enter adds a line to 목적; → at the end of the text goes to the next cell.
     const purpose6 = r.querySelector('tr[data-wafer="6"] [data-lot-wf-key="purpose"]');
     set(purpose6, "줄1");
     purpose6.focus();
     purpose6.setSelectionRange(2, 2);
     purpose6.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", altKey: true, bubbles: true, cancelable: true }));
     const altEnter = purpose6.value.includes(String.fromCharCode(10));
-    // → at the end of the text goes to the next cell.
     purpose6.setSelectionRange(purpose6.value.length, purpose6.value.length);
     purpose6.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
     const arrow = document.activeElement.dataset.lotWfKey;
-    // A LOT_ID with another ROOT_LOT_ID (on any line) is light red; it is kept as typed.
-    const lot7 = () => r.querySelector('tr[data-wafer="7"] [data-lot-wf-key="lot"]');
-    set(lot7(), "ZZZZZ1.1");
-    const red = lot7().closest("td").classList.contains("ar-lot-bad");
-    set(lot7(), "KP4A1207.1" + String.fromCharCode(10) + "KP4A1555.1");
-    const notRed = !lot7().closest("td").classList.contains("ar-lot-bad");
-    set(lot7(), "");
-    const lotBox = r.querySelector('tr[data-wafer="6"] [data-lot-wf-key="lot"]');
-    lotBox.value = "KP4A1207.1";
-    lotBox.dispatchEvent(new Event("change", { bubbles: true }));
-    const moved = r.querySelector('tr[data-wafer="6"] [data-lot-wf-key="lot"]').value;
     r.querySelector('[data-note-list-tab]').click();
     const group = r.querySelector('[data-root-row="KP4A1"]');
-    r.querySelector('[data-root-toggle="KP4A1"]')?.click();
+    if (!r.querySelector('[data-bind="note-table"] tr.ar-lot-child')) r.querySelector('[data-root-toggle="KP4A1"]')?.click();
     const children = r.querySelectorAll('[data-bind="note-table"] tr.ar-lot-child').length;
-    return [dup, lotColumn, topTabs, memberTabs, summary, allTab, arrow, altEnter, red, notRed, moved, Boolean(group), children].join(" ");
+    r.querySelector('[data-root-open="KP4A1"]').click();
+    const rootTab = r.querySelector('[data-note-tab][aria-selected="true"]').textContent;
+    const rootDup = r.querySelectorAll('[data-bind="lot-root-wf"] tr.ar-lot-dup[data-wafer="10"]').length + "x" + r.querySelectorAll('[data-bind="lot-root-wf"] tr[data-wafer="10"] td:nth-child(3) .ar-lot-part').length + "x" + lotRootCopyRowsOk();
+    function lotRootCopyRowsOk() { const row = [...r.querySelectorAll('[data-bind="lot-root-wf"] tbody tr')].find(tr => tr.dataset.wafer === "10"); return row.querySelectorAll(".ar-lot-part").length === 6 && Boolean(r.querySelector('[data-lot-root-action="copy"]')); }
+    const readOnly = !r.querySelector('[data-bind="lot-root-view"] textarea, [data-bind="lot-root-wf"] input');
+    r.querySelector('[data-bind="lot-root-wf"] tr[data-wafer="6"] [data-lot-open]').click();
+    const opened = r.querySelector('[data-bind="note-title"]').value + ":" + !r.querySelector('[data-bind="lot-wf"]').hidden;
+    // From the LOT, the ROOT_LOT_ID 모아보기 is one click away (button next to 노트).
+    r.querySelector('[data-bind="lot-root-go"]').click();
+    const back = r.querySelector('[data-note-tab][aria-selected="true"]').textContent + ":" + !r.querySelector('[data-bind="lot-root-view"]').hidden;
+    r.querySelector('[data-bind="lot-root-chips"] [data-lot-open]:last-child').click();
+    return [ownDup, lotColumn, lastTab, editable, memberTabs, altEnter, arrow, Boolean(group), children, rootTab, rootDup, readOnly, opened, back].join(" ");
   })()`);
-  check("ROOT_LOT_ID group: one tab, LOT_ID tabs, Alt+Enter, LOT_ID move, one list row", groupView === "2 true KP4A1 2 KP4A1207.1, KP4A1555.1|true true assign true true true KP4A1207.1 true 2", groupView);
+  check("LOT opens alone; ROOT_LOT_ID opens a read-only 모아보기", groupView === "0 false KP4A1555.1 true 1 true assign true 2 KP4A1 모아보기 1x2xtrue true KP4A1555.1:true KP4A1 모아보기:true", groupView);
   global.__archiveTest.sendToPage({ type: "flush" });
   await wait(500);
-  const movedSaved = readData().lotNotes.find(note => note.id === lot.id)?.wf?.["6"]?.purpose || "";
-  check("moved row is saved in the other LOT with its line break", movedSaved === "줄1" + String.fromCharCode(10), JSON.stringify(movedSaved));
+  const ownSaved = readData().lotNotes.find(note => note.title === "KP4A1555.1")?.wf?.["6"]?.purpose || "";
+  check("WF typed in a LOT is saved in that LOT with its line break", ownSaved === "줄1" + String.fromCharCode(10), JSON.stringify(ownSaved));
+  // One copied row pasted over a dragged range (#14–#20) fills every row of it; Delete empties them again.
+  const rangePaste = await js(win, `(() => {
+    const r = document.querySelector("#archive-review");
+    const wf = r.querySelector('[data-bind="lot-wf"]');
+    const cell = (wafer, col) => wf.querySelector('tr[data-wafer="' + wafer + '"]').cells[col];
+    cell(14, 0).dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 }));
+    document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+    cell(20, 2).dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0, shiftKey: true }));
+    const data = new DataTransfer();
+    data.setData("text/plain", "범위 붙여넣기" + String.fromCharCode(9) + "CM" + String.fromCharCode(13, 10));
+    wf.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+    const values = [14, 17, 20, 21].map(wafer => cell(wafer, 1).querySelector("textarea").value + "/" + cell(wafer, 2).querySelector("textarea").value).join(",");
+    wf.dispatchEvent(new KeyboardEvent("keydown", { key: "Delete", bubbles: true, cancelable: true }));
+    const cleared = [14, 20].every(wafer => !cell(wafer, 1).querySelector("textarea").value);
+    return values + " " + cleared;
+  })()`);
+  check("copied cells paste into every row of a dragged range", rangePaste === "범위 붙여넣기/CM,범위 붙여넣기/CM,범위 붙여넣기/CM,/ true", rangePaste);
   // Excel export lists the ROOT_LOT_IDs to choose from.
   const exportList = await js(win, `(() => {
     const r = document.querySelector("#archive-review");
